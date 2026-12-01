@@ -10,7 +10,7 @@
 <body>
 
     <div class="announcement-bar">
-        <p><i class="fa-solid fa-plane"></i> Direct Cross-Border Shipping: <strong>Japan to Philippines</strong> | Real-Time Order Tracking Available</p>
+        <p><i class="fa-solid fa-plane"></i> <span data-i18n="announcement">Direct Cross-Border Shipping: <strong>Japan to Philippines</strong> | Real-Time Order Tracking Available</span></p>
     </div>
 
     <header class="navbar">
@@ -22,33 +22,33 @@
 
             <nav class="nav-menu">
                 <ul>
-                    <li><a href="index.html" class="nav-link">Home</a></li>
+                    <li><a href="index.html" class="nav-link" data-i18n="navHome">Home</a></li>
                     <li class="dropdown">
-                        <a href="products.html" class="nav-link">Products <i class="fa-solid fa-chevron-down"></i></a>
+                        <a href="products.html" class="nav-link"><span data-i18n="navProducts">Products</span> <i class="fa-solid fa-chevron-down"></i></a>
                         <div class="dropdown-menu mega-menu">
                             <div class="dropdown-column">
-                                <span class="dropdown-header"><i class="fa-solid fa-shirt"></i> PRIMARY: MERCHANDISE</span>
+                                <span class="dropdown-header"><i class="fa-solid fa-shirt"></i> <span data-i18n="primaryMerchHeader">PRIMARY: MERCHANDISE</span></span>
                                 <ul>
-                                    <li><a href="products.html?category=tshirt">Tshirt</a></li>
-                                    <li><a href="products.html?category=jersey">Jersey MTB</a></li>
-                                    <li><a href="products.html?category=cap">Cap</a></li>
-                                    <li><a href="products.html?category=hoodie">Hoodie</a></li>
-                                    <li><a href="products.html?category=polo">Checkered Polo</a></li>
-                                    <li><a href="products.html?category=windbreaker">Windbreaker</a></li>
-                                    <li><a href="products.html?category=gears">Gears</a></li>
+                                    <li><a href="products.html?category=tshirt" data-i18n="catTshirt">Tshirt</a></li>
+                                    <li><a href="products.html?category=jersey" data-i18n="catJersey">Jersey MTB</a></li>
+                                    <li><a href="products.html?category=cap" data-i18n="catCap">Cap</a></li>
+                                    <li><a href="products.html?category=hoodie" data-i18n="catHoodie">Hoodie</a></li>
+                                    <li><a href="products.html?category=polo" data-i18n="catPolo">Checkered Polo</a></li>
+                                    <li><a href="products.html?category=windbreaker" data-i18n="catWindbreaker">Windbreaker</a></li>
+                                    <li><a href="products.html?category=gears" data-i18n="catGears">Gears</a></li>
                                 </ul>
                             </div>
                             <div class="dropdown-column secondary-col">
-                                <span class="dropdown-header"><i class="fa-solid fa-bicycle"></i> SECONDARY: HARDWARE</span>
+                                <span class="dropdown-header"><i class="fa-solid fa-bicycle"></i> <span data-i18n="secondaryHardwareHeader">SECONDARY: HARDWARE</span></span>
                                 <ul>
-                                    <li><a href="products.html?category=parts">MTB Parts</a></li>
-                                    <li><a href="products.html?category=bikes">Bikes</a></li>
+                                    <li><a href="products.html?category=parts" data-i18n="catParts">MTB Parts</a></li>
+                                    <li><a href="products.html?category=bikes" data-i18n="catBikes">Bikes</a></li>
                                 </ul>
                             </div>
                         </div>
                     </li>
-                    <li><a href="track-order.html" class="nav-link">Track Order</a></li>
-                    <li><a href="contact.html" class="nav-link active">Inquiry / Contact</a></li>
+                    <li><a href="track-order.html" class="nav-link" data-i18n="navTrack">Track Order</a></li>
+                    <li><a href="contact.html" class="nav-link active" data-i18n="navContact">Inquiry / Contact</a></li>
                 </ul>
             </nav>
 
@@ -56,15 +56,20 @@
                 <!-- Inline Expandable Search Bar -->
                 <div class="nav-search-wrapper" id="nav-search-wrapper">
                     <input type="text" id="search-input" placeholder="Search products..." onkeyup="handleSearchKey(event)">
-                    <button class="icon-btn" onclick="toggleInlineSearch()" title="Search">
+                    <button type="button" class="icon-btn" onclick="toggleInlineSearch()" title="Search" aria-label="Search">
                         <i class="fa-solid fa-magnifying-glass"></i>
                     </button>
                 </div>
 
                 <!-- Cart Icon -->
-                <button class="icon-btn" onclick="openCart()" title="Cart">
+                <button type="button" class="icon-btn" onclick="openCart()" title="Cart" aria-label="Cart">
                     <i class="fa-solid fa-bag-shopping"></i>
                     <span class="cart-badge" id="cart-count">0</span>
+                </button>
+
+                <!-- Two-Way Language Toggle (EN <-> 日本語) -->
+                <button type="button" class="lang-btn" id="lang-toggle-btn" onclick="toggleLanguage()" title="Switch Language / 言語切替">
+                    日本語
                 </button>
             </div>
         </div>
@@ -72,194 +77,126 @@
 
     <section class="products-section">
         <div class="section-header">
-            <h2>SUBMIT INQUIRY OR ORDER REQUEST</h2>
-            <p>Avoid delay by submitting your request directly into our system</p>
+            <h2 data-i18n="contactHeading">SUBMIT INQUIRY OR ORDER REQUEST</h2>
+            <p data-i18n="contactSubtitle">Avoid delay by submitting your request directly into our system</p>
         </div>
 
         <div style="max-width: 600px; margin: 0 auto; background: var(--bg-card, #fff); padding: 30px; border: 1px solid var(--border-color, #e5e5e5);">
             <form onsubmit="submitInquiry(event)">
                 <div class="form-group" style="margin-bottom: 15px;">
-                    <label style="display: block; font-weight: bold; margin-bottom: 5px;">Full Name</label>
-                    <input type="text" required placeholder="Juan Dela Cruz" style="width: 100%; padding: 10px; border: 1px solid #ccc;">
+                    <label for="inquiry-name" style="display: block; font-weight: bold; margin-bottom: 5px;" data-i18n="contactNameLabel">Full Name</label>
+                    <input type="text" id="inquiry-name" required placeholder="Juan Dela Cruz" data-i18n-placeholder="contactNamePlaceholder" style="width: 100%; padding: 10px; border: 1px solid #ccc;">
                 </div>
                 <div class="form-group" style="margin-bottom: 15px;">
-                    <label style="display: block; font-weight: bold; margin-bottom: 5px;">Contact Number / Email</label>
-                    <input type="text" required placeholder="0917XXXXXXX or name@email.com" style="width: 100%; padding: 10px; border: 1px solid #ccc;">
+                    <label for="inquiry-email" style="display: block; font-weight: bold; margin-bottom: 5px;" data-i18n="contactEmailLabel">Contact Number / Email</label>
+                    <input type="text" id="inquiry-email" required placeholder="0917XXXXXXX or name@email.com" data-i18n-placeholder="contactEmailPlaceholder" style="width: 100%; padding: 10px; border: 1px solid #ccc;">
                 </div>
                 <div class="form-group" style="margin-bottom: 15px;">
-                    <label style="display: block; font-weight: bold; margin-bottom: 5px;">Inquiry Type</label>
-                    <select style="width: 100%; padding: 10px; border: 1px solid #ccc;">
-                        <option>Merchandise Sizing / Availability</option>
-                        <option>Bike / MTB Parts Specs Request</option>
-                        <option>Shipping / Order Status Update</option>
-                        <option>Credit Card Payment Concern</option>
+                    <label for="inquiry-type" style="display: block; font-weight: bold; margin-bottom: 5px;" data-i18n="contactTypeLabel">Inquiry Type</label>
+                    <select id="inquiry-type" style="width: 100%; padding: 10px; border: 1px solid #ccc;">
+                        <option value="merch" data-i18n="inquiryOptMerch">Merchandise Sizing / Availability</option>
+                        <option value="bikes" data-i18n="inquiryOptBikes">Bike / MTB Parts Specs Request</option>
+                        <option value="shipping" data-i18n="inquiryOptShipping">Shipping / Order Status Update</option>
+                        <option value="payment" data-i18n="inquiryOptPayment">Credit Card Payment Concern</option>
                     </select>
                 </div>
                 <div class="form-group" style="margin-bottom: 20px;">
-                    <label style="display: block; font-weight: bold; margin-bottom: 5px;">Message / Order Details</label>
-                    <textarea rows="4" required placeholder="State product specifications, sizes, or questions here..." style="width: 100%; padding: 10px; border: 1px solid #ccc;"></textarea>
+                    <label for="inquiry-message" style="display: block; font-weight: bold; margin-bottom: 5px;" data-i18n="contactMessageLabel">Message / Order Details</label>
+                    <textarea id="inquiry-message" rows="4" required placeholder="State product specifications, sizes, or questions here..." data-i18n-placeholder="contactMessagePlaceholder" style="width: 100%; padding: 10px; border: 1px solid #ccc;"></textarea>
                 </div>
-                <button type="submit" class="btn btn-primary btn-block">Submit Request</button>
+                <button type="submit" class="btn btn-primary btn-block" data-i18n="contactSubmitBtn">Submit Request</button>
             </form>
         </div>
     </section>
 
     <!-- Footer -->
-<footer class="footer">
-    <div class="footer-container">
-        <div class="footer-col">
-            <span class="logo-main">YAMA</span><span class="logo-sub">GEARS</span>
-            <p>Official Store Operations & Fulfillment System. Shipping Direct from Japan to the Philippines.</p>
-        </div>
-        <div class="footer-col">
-            <h4>Quick Links</h4>
-            <ul>
-                <li><a href="products.html?category=merch">Apparel & Merch</a></li>
-                <li><a href="products.html?category=bikes">MTB Parts & Bikes</a></li>
-                <li><a href="track-order.html">Order Tracking</a></li>
-                <li><a href="contact.html">Inquiry Form</a></li>
-            </ul>
-        </div>
-        <!-- Added Store Policies Column -->
-        <div class="footer-col">
-            <h4>Store Policies</h4>
-            <ul>
-                <li><a href="#" onclick="openPolicyModal('terms')">Terms & Conditions</a></li>
-                <li><a href="#" onclick="openPolicyModal('warranty')">Warranty Policy</a></li>
-                <li><a href="#" onclick="openPolicyModal('cancellation')">Cancellation & Returns</a></li>
-            </ul>
-        </div>
-        <div class="footer-col">
-            <h4>Payment Options</h4>
-            <p><i class="fa-solid fa-credit-card"></i> Credit / Debit Cards Integration Supported</p>
-            <p><i class="fa-solid fa-store"></i> Actual Store Pick-up Options Available</p>
-            <a href="https://www.facebook.com/profile.php?id=100066502910467"><i id="icon" class="fa-brands fa-facebook"></i></a>
-            <a href="https://www.instagram.com/yama_gears/"><i id="icon" class="fa-brands fa-instagram"></i></a>
-        </div>
-    </div>
-    <div class="footer-bottom">
-        <p>&copy; 2026 Yama Gears. System Prototype for Benedicto College Capstone Presentation.</p>
-    </div>
-</footer>
-
-<!-- Shared Policy Modal Container (place right under the </footer> tag) -->
-<div class="modal" id="policy-modal" style="display: none;">
-    <div class="policy-modal-content">
-        <button class="policy-close-btn" onclick="closeModal('policy-modal')">&times;</button>
-        <div id="policy-modal-body" class="policy-body"></div>
-    </div>
-</div>
-
-    <!-- MODAL: Cart & Checkout System -->
-<div class="modal" id="cart-modal">
-    <div class="modal-content modal-wide">
-        <span class="close-btn" onclick="closeModal('cart-modal')">&times;</span>
-        <h2>Your Shopping Cart & Order Checkout</h2>
-        <div class="cart-layout">
-            <div class="cart-items-list" id="cart-items-container">
-                <!-- Dynamic cart items -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-col">
+                <a href="index.html" class="footer-brand-logo">
+                    <span class="footer-brand-main">YAMA</span>
+                    <span class="footer-brand-sub">GEARS</span>
+                </a>
+                <p class="footer-brand-desc" data-i18n="footerBrandDesc">
+                    Official Store Operations &amp; Fulfillment System. Shipping Direct from Japan to the Philippines.
+                </p>
             </div>
-            <div class="cart-checkout-summary">
-                <h3>Order Summary</h3>
-                <div class="summary-line"><span>Subtotal:</span> <span id="cart-subtotal">₱0.00</span></div>
-                <div class="summary-line"><span>Shipping (Japan to PH):</span> <span id="cart-shipping">₱250.00</span></div>
-                <hr>
-                <div class="summary-line total-line"><span>Total:</span> <span id="cart-total">₱0.00</span></div>
 
-                <div class="payment-options">
-                    <h4 class="payment-title">Payment Options</h4>
-                    <div class="payment-methods">
-                        <label class="pay-option">
-                            <input type="radio" name="paymethod" value="card" checked onclick="togglePaymentForm('card')">
-                            <span><i class="fa-solid fa-credit-card"></i> Credit / Debit Card</span>
-                        </label>
-                        <label class="pay-option">
-                            <input type="radio" name="paymethod" value="gcash" onclick="togglePaymentForm('gcash')">
-                            <span><i class="fa-solid fa-mobile-screen-button"></i> GCash</span>
-                        </label>
-                        <label class="pay-option">
-                            <input type="radio" name="paymethod" value="maya" onclick="togglePaymentForm('maya')">
-                            <span><i class="fa-solid fa-wallet"></i> Maya</span>
-                        </label>
-                        <label class="pay-option">
-                            <input type="radio" name="paymethod" value="store" onclick="togglePaymentForm('store')">
-                            <span><i class="fa-solid fa-store"></i> Store Pickup / Cash</span>
-                        </label>
-                    </div>
+            <div class="footer-col">
+                <h4 data-i18n="footerQuickLinks">Quick Links</h4>
+                <ul>
+                    <li><a href="products.html?category=merch" data-i18n="footerLinkMerch">Apparel &amp; Merch</a></li>
+                    <li><a href="products.html?category=bikes" data-i18n="footerLinkBikes">MTB Parts &amp; Bikes</a></li>
+                    <li><a href="track-order.html" data-i18n="footerLinkTrack">Order Tracking</a></li>
+                    <li><a href="contact.html" data-i18n="footerLinkContact">Inquiry Form</a></li>
+                </ul>
+            </div>
 
-                    <!-- Grey Form Container -->
-                    <div class="card-form-box">
-                        <!-- 1. Credit / Debit Card Form -->
-                        <div id="card-form" class="payment-form-section">
-                            <div class="form-group">
-                                <label>Cardholder Name</label>
-                                <input type="text" placeholder="Name on card">
-                            </div>
-                            <div class="form-group">
-                                <label>Card Number</label>
-                                <input type="text" placeholder="XXXX - XXXX - XXXX - XXXX">
-                            </div>
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label>Expiry</label>
-                                    <input type="text" placeholder="MM/YY">
-                                </div>
-                                <div class="form-group">
-                                    <label>CVC</label>
-                                    <input type="text" placeholder="123">
-                                </div>
-                            </div>
-                        </div>
+            <div class="footer-col">
+                <h4 data-i18n="footerPolicies">Store Policies</h4>
+                <ul>
+                    <li><a href="#" onclick="openPolicyModal('terms', event)" data-i18n="policyTermsTitle">Terms &amp; Conditions</a></li>
+                    <li><a href="#" onclick="openPolicyModal('warranty', event)" data-i18n="policyWarrantyTitle">Warranty Policy</a></li>
+                    <li><a href="#" onclick="openPolicyModal('cancellation', event)" data-i18n="policyCancelTitle">Cancellation &amp; Returns</a></li>
+                </ul>
+            </div>
 
-                        <!-- 2. GCash Form -->
-                        <div id="gcash-form" class="payment-form-section" style="display: none;">
-                            <p style="font-size: 13px; margin-bottom: 8px;">Send payment to <strong>09XX-XXX-XXXX (Yama Gears)</strong></p>
-                            <div class="form-group">
-                                <label>GCash Reference Number</label>
-                                <input type="text" placeholder="Enter 13-digit Reference No.">
-                            </div>
-                        </div>
-
-                        <!-- 3. Maya Form -->
-                        <div id="maya-form" class="payment-form-section" style="display: none;">
-                            <p style="font-size: 13px; margin-bottom: 8px;">Send payment to <strong>09XX-XXX-XXXX (Yama Gears)</strong></p>
-                            <div class="form-group">
-                                <label>Maya Reference Number</label>
-                                <input type="text" placeholder="Enter Reference No.">
-                            </div>
-                        </div>
-
-                        <!-- 4. Store Pickup Form -->
-                        <div id="store-form" class="payment-form-section" style="display: none;">
-                            <p style="font-size: 13px;">Pay cash upon pickup at our official store location.</p>
-                        </div>
-                    </div>
-
-                    <!-- Policy Checkbox Confirmation -->
-                    <div class="checkout-terms-container">
-                        <input type="checkbox" id="terms-check" required>
-                        <label for="terms-check" class="checkout-terms-label">
-                            I agree to the <a href="#" onclick="openPolicyModal('terms')">Terms & Conditions</a>, 
-                            <a href="#" onclick="openPolicyModal('warranty')">Warranty</a>, and 
-                            <a href="#" onclick="openPolicyModal('cancellation')">Cancellation Policy</a>.
-                        </label>
-                    </div>
-
-                    <button class="btn btn-primary btn-block" onclick="processCheckout()" style="margin-top: 15px;">PLACE ORDER & PAY NOW</button>
+            <div class="footer-col">
+                <h4 data-i18n="footerPaymentOptions">Payment Options</h4>
+                <p class="footer-payment-item">
+                    <i class="fa-solid fa-credit-card"></i>
+                    <span data-i18n="footerPayCard">Credit / Debit Cards Integration Supported</span>
+                </p>
+                <p class="footer-payment-item">
+                    <i class="fa-solid fa-store"></i>
+                    <span data-i18n="footerPayPickup">Actual Store Pick-up Options Available</span>
+                </p>
+                <div class="footer-socials">
+                    <a href="https://www.facebook.com/profile.php?id=100066502910467" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+                        <i class="fa-brands fa-facebook"></i>
+                    </a>
+                    <a href="https://www.instagram.com/yama_gears/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                        <i class="fa-brands fa-instagram"></i>
+                    </a>
                 </div>
             </div>
         </div>
+
+        <div class="footer-bottom" data-i18n="footerCopyright">
+            &copy; 2026 Yama Gears. System Prototype for Benedicto College Capstone Presentation.
+        </div>
+    </footer>
+
+    <!-- Shared Policy Modal Container -->
+    <div class="modal" id="policy-modal" style="display: none;">
+        <div class="policy-modal-content">
+            <button type="button" class="policy-close-btn" onclick="closeModal('policy-modal')">&times;</button>
+            <div id="policy-modal-body" class="policy-body"></div>
+        </div>
     </div>
-</div>
+
+    <!-- MODAL: Cart & Checkout System (Populated dynamically by script.js) -->
+    <div class="modal" id="cart-modal">
+        <div class="modal-content"></div>
+    </div>
 
     <!-- Floating Facebook & Instagram Social Links -->
     <div class="floating-social">
-        <a href="https://www.facebook.com/profile.php?id=100066502910467" target="_blank" class="social-btn facebook" title="Facebook">
+        <a href="https://www.facebook.com/profile.php?id=100066502910467" target="_blank" rel="noopener noreferrer" class="social-btn facebook" title="Facebook">
             <i class="fa-brands fa-facebook-f"></i>
         </a>
-        <a href="https://www.instagram.com/yama_gears/" target="_blank" class="social-btn instagram" title="Instagram">
+        <a href="https://www.instagram.com/yama_gears/" target="_blank" rel="noopener noreferrer" class="social-btn instagram" title="Instagram">
             <i class="fa-brands fa-instagram"></i>
         </a>
+    </div>
+
+    <!-- Custom Notification Toast -->
+    <div id="toast-notification" class="toast-notification">
+        <i class="fa-solid fa-circle-check toast-icon"></i>
+        <div class="toast-message">
+            <h4 id="toast-title">Order Placed Successfully!</h4>
+            <p id="toast-desc">Your tracking ID is YG-1234.</p>
+        </div>
     </div>
 
     <script src="script.js"></script>

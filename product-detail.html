@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details — Yama Gears</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+    <div class="announcement-bar">
+        <p><i class="fa-solid fa-plane"></i> <span data-i18n="announcement">Direct Cross-Border Shipping: <strong>Japan to Philippines</strong> | Real-Time Order Tracking Available</span></p>
+    </div>
+
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <span class="logo-main">YAMA</span>
+                <span class="logo-sub">GEARS</span>
+                <span class="logo-est">EST. 2020</span>
+            </a>
+
+            <nav class="nav-menu">
+                <ul>
+                    <li><a href="index.html" class="nav-link" data-i18n="navHome">Home</a></li>
+                    <li class="dropdown">
+                        <a href="products.html" class="nav-link active"><span data-i18n="navProducts">Products</span> <i class="fa-solid fa-chevron-down" style="font-size: 11px; margin-left: 3px;"></i></a>
+                        <div class="dropdown-menu mega-menu">
+                            <div class="dropdown-column">
+                                <span class="dropdown-header"><i class="fa-solid fa-shirt"></i> <span data-i18n="primaryMerchHeader">PRIMARY: MERCHANDISE</span></span>
+                                <ul>
+                                    <li><a href="products.html?category=jersey" data-i18n="catJersey">Trail Jerseys</a></li>
+                                    <li><a href="products.html?category=hoodie" data-i18n="catHoodie">Hoodies</a></li>
+                                    <li><a href="products.html?category=cap" data-i18n="catCap">Riding Caps</a></li>
+                                    <li><a href="products.html?category=polo" data-i18n="catPolo">Checkered Polos</a></li>
+                                    <li><a href="products.html?category=windbreaker" data-i18n="catWindbreaker">Windbreakers</a></li>
+                                    <li><a href="products.html?category=tshirt" data-i18n="catTshirt">Classic T-Shirts</a></li>
+                                    <li><a href="products.html?category=gears" data-i18n="catGears">Helmets &amp; Gear</a></li>
+                                </ul>
+                            </div>
+                            <div class="dropdown-column secondary-col">
+                                <span class="dropdown-header"><i class="fa-solid fa-bicycle"></i> <span data-i18n="secondaryHardwareHeader">SECONDARY: HARDWARE</span></span>
+                                <ul>
+                                    <li><a href="products.html?category=parts" data-i18n="catParts">Parts &amp; Brakes</a></li>
+                                    <li><a href="products.html?category=bikes" data-i18n="catBikes">Complete Bikes</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </li>
+                    <li><a href="track-order.html" class="nav-link" data-i18n="navTrack">Track Order</a></li>
+                    <li><a href="contact.html" class="nav-link" data-i18n="navContact">Inquiry / Contact</a></li>
+                </ul>
+            </nav>
+
+            <div class="nav-actions">
+                <div id="nav-search-wrapper" class="nav-search-wrapper">
+                    <input type="text" id="search-input" placeholder="Search gear..." onkeydown="handleSearchKey(event)">
+                    <button type="button" class="icon-btn" onclick="toggleInlineSearch()" aria-label="Search">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                </div>
+
+                <button type="button" class="icon-btn" onclick="openCart()" aria-label="Open Cart">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span id="cart-count" class="cart-badge">0</span>
+                </button>
+
+                <!-- Two-Way Language Toggle (EN <-> 日本語) -->
+                <button type="button" class="lang-btn" id="lang-toggle-btn" onclick="toggleLanguage()" title="Switch Language / 言語切替">
+                    日本語
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="pdp-page">
+        <div class="pdp-container">
+            <div class="pdp-breadcrumb">
+                <a href="products.html"><i class="fa-solid fa-arrow-left"></i> <span data-i18n="backToProducts">Back to Products</span></a>
+            </div>
+
+            <div id="product-detail-container"></div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-col">
+                <a href="index.html" class="footer-brand-logo">
+                    <span class="footer-brand-main">YAMA</span>
+                    <span class="footer-brand-sub">GEARS</span>
+                </a>
+                <p class="footer-brand-desc" data-i18n="footerBrandDesc">
+                    Official Store Operations &amp; Fulfillment System. Shipping Direct from Japan to the Philippines.
+                </p>
+            </div>
+
+            <div class="footer-col">
+                <h4 data-i18n="footerQuickLinks">Quick Links</h4>
+                <ul>
+                    <li><a href="products.html?category=merch" data-i18n="footerLinkMerch">Apparel &amp; Merch</a></li>
+                    <li><a href="products.html?category=bikes" data-i18n="footerLinkBikes">MTB Parts &amp; Bikes</a></li>
+                    <li><a href="track-order.html" data-i18n="footerLinkTrack">Order Tracking</a></li>
+                    <li><a href="contact.html" data-i18n="footerLinkContact">Inquiry Form</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4 data-i18n="footerPolicies">Store Policies</h4>
+                <ul>
+                    <li><a href="#" onclick="openPolicyModal('terms', event)" data-i18n="policyTermsTitle">Terms &amp; Conditions</a></li>
+                    <li><a href="#" onclick="openPolicyModal('warranty', event)" data-i18n="policyWarrantyTitle">Warranty Policy</a></li>
+                    <li><a href="#" onclick="openPolicyModal('cancellation', event)" data-i18n="policyCancelTitle">Cancellation &amp; Returns</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4 data-i18n="footerPaymentOptions">Payment Options</h4>
+                <p class="footer-payment-item">
+                    <i class="fa-regular fa-credit-card"></i>
+                    <span data-i18n="footerPayCard">Credit / Debit Cards Integration Supported</span>
+                </p>
+                <p class="footer-payment-item">
+                    <i class="fa-solid fa-store"></i>
+                    <span data-i18n="footerPayPickup">Actual Store Pick-up Options Available</span>
+                </p>
+                <div class="footer-socials">
+                    <a href="https://www.facebook.com/profile.php?id=100066502910467" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
+                    <a href="https://www.instagram.com/yama_gears/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom" data-i18n="footerCopyright">
+            &copy; 2026 Yama Gears. System Prototype for Benedicto College Capstone Presentation.
+        </div>
+    </footer>
+
+    <!-- Floating Social Media Widget -->
+    <div class="floating-social">
+        <a href="https://www.facebook.com/profile.php?id=100066502910467" target="_blank" rel="noopener noreferrer" class="social-btn facebook" aria-label="Facebook">
+            <i class="fa-brands fa-facebook-f"></i>
+        </a>
+        <a href="https://www.instagram.com/yama_gears/" target="_blank" rel="noopener noreferrer" class="social-btn instagram" aria-label="Instagram">
+            <i class="fa-brands fa-instagram"></i>
+        </a>
+    </div>
+
+    <!-- Custom Notification Toast -->
+    <div id="toast-notification" class="toast-notification">
+        <i class="fa-solid fa-circle-check toast-icon"></i>
+        <div class="toast-message">
+            <h4 id="toast-title">Order Placed Successfully!</h4>
+            <p id="toast-desc">Your tracking ID is YG-1234.</p>
+        </div>
+    </div>
+
+    <!-- Modals (hidden until opened) -->
+    <div id="cart-modal" class="modal modal-overlay"></div>
+
+    <div id="quick-view-modal" class="modal modal-overlay">
+        <div class="modal-content qv-modal-content">
+            <span class="close-btn qv-close-btn" onclick="closeModal('quick-view-modal')">&times;</span>
+            <div id="quick-view-body"></div>
+        </div>
+    </div>
+
+    <div id="policy-modal" class="modal modal-overlay">
+        <div class="modal-content policy-modal-content">
+            <span class="close-btn policy-close-btn" onclick="closeModal('policy-modal')">&times;</span>
+            <div id="policy-modal-body" class="policy-body"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
