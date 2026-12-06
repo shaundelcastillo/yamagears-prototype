@@ -19,10 +19,10 @@
             <a href="admin.html" class="nav-item active" data-tab="overview">
                 <i class="fa-solid fa-chart-pie"></i> Overview
             </a>
-            <a href="adminproduct.html" class="nav-item" data-tab="products">
+            <a href="adminproduct.html" class="nav-item">
                 <i class="fa-solid fa-box"></i> Products
             </a>
-            <a href="adminorder.html" class="nav-item" data-tab="orders">
+            <a href="adminorder.html" class="nav-item">
                 <i class="fa-solid fa-cart-shopping"></i> Orders
             </a>
             <a href="admininventory.html" class="nav-item">
@@ -31,11 +31,14 @@
             <a href="admininquiries.html" class="nav-item">
                 <i class="fa-solid fa-comments"></i> Inquiries
             </a>
-            <a href="adminsettings.html" class="nav-item" data-tab="settings">
+            <a href="adminsettings.html" class="nav-item">
                 <i class="fa-solid fa-gear"></i> Settings
             </a>
         </nav>
         <div class="sidebar-footer">
+            <button type="button" class="nav-item" style="width: 100%; background: none; border: none; cursor: pointer; text-align: left;" onclick="resetDemoData()">
+                <i class="fa-solid fa-rotate-left"></i> Reset Demo Data
+            </button>
             <a href="index.html" class="nav-item logout">
                 <i class="fa-solid fa-arrow-right-from-bracket"></i> Back to Store
             </a>
@@ -48,6 +51,9 @@
         <header class="topbar">
             <h1 id="page-title">Dashboard Overview</h1>
             <div class="admin-profile">
+                <button type="button" class="btn btn-secondary" onclick="resetDemoData()">
+                    <i class="fa-solid fa-rotate-left"></i> Reset Demo Data
+                </button>
                 <i class="fa-solid fa-bell notification-icon"></i>
                 <div class="avatar">A</div>
                 <span>Admin</span>
@@ -56,57 +62,63 @@
 
         <!-- Dynamic Tab Contents -->
         <div class="content-body">
-            
-           <!-- OVERVIEW TAB -->
-<section id="tab-overview" class="tab-content active">
-    <div class="metrics-grid">
-        <div class="metric-card">
-            <div class="metric-info"><h3>Total Sales</h3><p class="value">₱148,250.00</p></div>
-            <i class="fa-solid fa-coins metric-icon"></i>
-        </div>
-        <div class="metric-card">
-            <div class="metric-info"><h3>Total Orders</h3><p class="value">42</p></div>
-            <i class="fa-solid fa-bag-shopping metric-icon"></i>
-        </div>
-        <div class="metric-card">
-            <div class="metric-info"><h3>Active Inventory</h3><p class="value" id="metric-inventory-count">24</p></div>
-            <i class="fa-solid fa-cubes metric-icon"></i>
-        </div>
-    </div>
 
-    <div class="data-card">
-        <div class="card-header"><h2>Recent Orders</h2></div>
-        <div class="table-wrapper">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Order ID</th>
-                        <th>Customer</th>
-                        <th>Product Ordered</th>
-                        <th>Size</th>
-                        <th>Payment</th>
-                        <th>Total</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody id="recent-orders-table">
-                    <tr><td><b>YG-9356</b></td><td>Paul Rodriguez</td><td>Yama Pro Helmet Matte Black</td><td>L</td><td>GCash</td><td>₱1,250.00</td><td><span style="padding:6px 12px; border-radius:6px; background:#1e3a2a; color:#2ecc71; font-weight:bold; font-size:12px;">DELIVERED</span></td></tr>
-                    <tr><td><b>YG-1167</b></td><td>Julian Fernandez</td><td>Yama Riding Jacket</td><td>XL</td><td>Card</td><td>₱20,999.00</td><td><span style="padding:6px 12px; border-radius:6px; background:#1e3a2a; color:#2ecc71; font-weight:bold; font-size:12px;">DELIVERED</span></td></tr>
-                    <tr><td><b>YG-5345</b></td><td>Alex Mercado</td><td>Yama Gears Trail Jersey Mtb</td><td>M</td><td>Store Pickup</td><td>₱138,000.00</td><td><span style="padding:6px 12px; border-radius:6px; background:#1e3a2a; color:#2ecc71; font-weight:bold; font-size:12px;">DELIVERED</span></td></tr>
-                    <tr><td><b>YG-7746</b></td><td>Carlos Reyes</td><td>Yama Gloves Carbon</td><td>M</td><td>GCash</td><td>₱5,499.00</td><td><span style="padding:6px 12px; border-radius:6px; background:#1e3a2a; color:#2ecc71; font-weight:bold; font-size:12px;">DELIVERED</span></td></tr>
-            </table>
-        </div>
-    </div>
-</section>
+            <!-- OVERVIEW TAB -->
+            <section id="tab-overview" class="tab-content active">
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-info">
+                            <h3>Total Sales</h3>
+                            <p class="value" id="metric-total-sales">₱0.00</p>
+                        </div>
+                        <i class="fa-solid fa-coins metric-icon"></i>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-info">
+                            <h3>Total Orders</h3>
+                            <p class="value" id="metric-total-orders">0</p>
+                        </div>
+                        <i class="fa-solid fa-bag-shopping metric-icon"></i>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-info">
+                            <h3>Active Inventory</h3>
+                            <p class="value" id="metric-inventory-count">0</p>
+                        </div>
+                        <i class="fa-solid fa-cubes metric-icon"></i>
+                    </div>
+                </div>
+
+                <div class="data-card">
+                    <div class="card-header"><h2>Recent Orders</h2></div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Customer</th>
+                                    <th>Product Ordered</th>
+                                    <th>Size</th>
+                                    <th>Payment</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recent-orders-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
             <!-- PRODUCTS MANAGEMENT TAB -->
             <section id="tab-products" class="tab-content">
                 <div class="action-bar">
                     <h2>Manage Inventory</h2>
-                    <button class="btn btn-primary" onclick="openProductModal()">
+                    <button type="button" class="btn btn-primary" onclick="openProductModal()">
                         <i class="fa-solid fa-plus"></i> Add Product
                     </button>
                 </div>
-                
+
                 <div class="data-card">
                     <div class="table-wrapper">
                         <table>
@@ -120,9 +132,7 @@
                                     <th>Actions</th>
                                 </tr>
                             </thead>
-                            <tbody id="admin-products-table">
-                                <!-- Populated by JS -->
-                            </tbody>
+                            <tbody id="admin-products-table"></tbody>
                         </table>
                     </div>
                 </div>
@@ -146,9 +156,7 @@
                                     <th>Action</th>
                                 </tr>
                             </thead>
-                            <tbody id="all-orders-table">
-                                <!-- Populated by JS -->
-                            </tbody>
+                            <tbody id="all-orders-table"></tbody>
                         </table>
                     </div>
                 </div>
@@ -221,7 +229,7 @@
                 </div>
                 <div class="form-group">
                     <label>Image URL</label>
-                    <input type="url" id="prod-image" class="form-control" required>
+                    <input type="text" id="prod-image" class="form-control" required>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" onclick="closeProductModal()">Cancel</button>
@@ -231,6 +239,6 @@
         </div>
     </div>
 
-    <script src="admin-script.js"></script>
+    <script src="admin.js"></script>
 </body>
 </html>

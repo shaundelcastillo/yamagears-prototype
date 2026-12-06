@@ -1,4 +1,4 @@
-const products = [
+const DEFAULT_STORE_PRODUCTS = [
     // PRIMARY PRODUCTS: Apparel & Merchandise
     {
         id: 1,
@@ -7,6 +7,7 @@ const products = [
         category: "jersey",
         type: "merch",
         price: 1250,
+        stock: 15,
         specs: "Breathable Mesh, Quick-Dry, Japan Fabric",
         specsJa: "通気性メッシュ、速乾性、日本製ファブリック",
         sizes: ["S", "M", "L", "XL", "2XL", "3XL"],
@@ -19,6 +20,7 @@ const products = [
         category: "jersey",
         type: "merch",
         price: 1250,
+        stock: 12,
         specs: "Breathable Mesh, Quick-Dry, Japan Fabric",
         specsJa: "通気性メッシュ、速乾性、日本製ファブリック",
         sizes: ["S", "M", "L", "XL", "2XL", "3XL"],
@@ -31,6 +33,7 @@ const products = [
         category: "hoodie",
         type: "merch",
         price: 1850,
+        stock: 8,
         specs: "100% Cotton, Embroidered Mountain Logo",
         specsJa: "コットン100%、マウンテンロゴ刺繍",
         sizes: ["S", "M", "L", "XL", "2XL", "3XL"],
@@ -43,6 +46,7 @@ const products = [
         category: "hoodie",
         type: "merch",
         price: 1850,
+        stock: 10,
         specs: "100% Cotton, Embroidered Mountain Logo",
         specsJa: "コットン100%、マウンテンロゴ刺繍",
         sizes: ["S", "M", "L", "XL", "2XL", "3XL"],
@@ -55,6 +59,7 @@ const products = [
         category: "cap",
         type: "merch",
         price: 650,
+        stock: 14,
         specs: "Snapback, Water-Resistant Brim",
         specsJa: "スナップバック、撥水つば",
         image: "images/caps/cap1.jpg"
@@ -66,6 +71,7 @@ const products = [
         category: "cap",
         type: "merch",
         price: 650,
+        stock: 11,
         specs: "Snapback, Water-Resistant Brim",
         specsJa: "スナップバック、撥水つば",
         image: "images/caps/cap2.jpg"
@@ -77,6 +83,7 @@ const products = [
         category: "polo",
         type: "merch",
         price: 1450,
+        stock: 9,
         specs: "Casual Riding Apparel, Durable Stitching",
         specsJa: "カジュアルライディングウェア、高耐久縫製",
         sizes: ["S", "M", "L", "XL", "2XL", "3XL"],
@@ -89,6 +96,7 @@ const products = [
         category: "polo",
         type: "merch",
         price: 1450,
+        stock: 7,
         specs: "Casual Riding Apparel, Durable Stitching",
         specsJa: "カジュアルライディングウェア、高耐久縫製",
         sizes: ["S", "M", "L", "XL", "2XL", "3XL"],
@@ -101,6 +109,7 @@ const products = [
         category: "windbreaker",
         type: "merch",
         price: 2100,
+        stock: 6,
         specs: "Windproof, Compact Foldable",
         specsJa: "防風仕様、コンパクトに折り畳み可能",
         sizes: ["S", "M", "L", "XL", "2XL", "3XL"],
@@ -113,6 +122,7 @@ const products = [
         category: "windbreaker",
         type: "merch",
         price: 2100,
+        stock: 6,
         specs: "Windproof, Compact Foldable",
         specsJa: "防風仕様、コンパクトに折り畳み可能",
         sizes: ["S", "M", "L", "XL", "2XL", "3XL"],
@@ -125,6 +135,7 @@ const products = [
         category: "tshirt",
         type: "merch",
         price: 750,
+        stock: 20,
         specs: "Premium Cotton Blend, EST. 2020 Logo",
         specsJa: "上質コットン混紡、EST. 2020ロゴ",
         sizes: ["S", "M", "L", "XL", "2XL", "3XL"],
@@ -137,6 +148,7 @@ const products = [
         category: "tshirt",
         type: "merch",
         price: 750,
+        stock: 18,
         specs: "Premium Cotton Blend, EST. 2020 Logo",
         specsJa: "上質コットン混紡、EST. 2020ロゴ",
         sizes: ["S", "M", "L", "XL", "2XL", "3XL"],
@@ -149,6 +161,7 @@ const products = [
         category: "tshirt",
         type: "merch",
         price: 750,
+        stock: 16,
         specs: "Premium Cotton Blend, EST. 2020 Logo",
         specsJa: "上質コットン混紡、EST. 2020ロゴ",
         sizes: ["S", "M", "L", "XL", "2XL", "3XL"],
@@ -161,6 +174,7 @@ const products = [
         category: "tshirt",
         type: "merch",
         price: 750,
+        stock: 15,
         specs: "Premium Cotton Blend, EST. 2020 Logo",
         specsJa: "上質コットン混紡、EST. 2020ロゴ",
         sizes: ["S", "M", "L", "XL", "2XL", "3XL"],
@@ -173,6 +187,7 @@ const products = [
         category: "tshirt",
         type: "merch",
         price: 750,
+        stock: 14,
         specs: "Premium Cotton Blend, EST. 2020 Logo",
         specsJa: "上質コットン混紡、EST. 2020ロゴ",
         sizes: ["S", "M", "L", "XL", "2XL", "3XL"],
@@ -185,6 +200,7 @@ const products = [
         category: "tshirt",
         type: "merch",
         price: 750,
+        stock: 19,
         specs: "Premium Cotton Blend, EST. 2020 Logo",
         specsJa: "上質コットン混紡、EST. 2020ロゴ",
         sizes: ["S", "M", "L", "XL", "2XL", "3XL"],
@@ -197,6 +213,7 @@ const products = [
         category: "tshirt",
         type: "merch",
         price: 750,
+        stock: 17,
         specs: "Premium Cotton Blend, EST. 2020 Logo",
         specsJa: "上質コットン混紡、EST. 2020ロゴ",
         sizes: ["S", "M", "L", "XL", "2XL", "3XL"],
@@ -209,6 +226,7 @@ const products = [
         category: "tshirt",
         type: "merch",
         price: 750,
+        stock: 15,
         specs: "Premium Cotton Blend, EST. 2020 Logo",
         specsJa: "上質コットン混紡、EST. 2020ロゴ",
         sizes: ["S", "M", "L", "XL", "2XL", "3XL"],
@@ -221,6 +239,7 @@ const products = [
         category: "tshirt",
         type: "merch",
         price: 750,
+        stock: 13,
         specs: "Premium Cotton Blend, EST. 2020 Logo",
         specsJa: "上質コットン混紡、EST. 2020ロゴ",
         sizes: ["S", "M", "L", "XL", "2XL", "3XL"],
@@ -233,18 +252,22 @@ const products = [
         category: "tshirt",
         type: "merch",
         price: 750,
+        stock: 12,
         specs: "Premium Cotton Blend, EST. 2020 Logo",
         specsJa: "上質コットン混紡、EST. 2020ロゴ",
         sizes: ["S", "M", "L", "XL", "2XL", "3XL"],
         image: "images/tshirts-black/shirt6.jpg"
     },
+
+    // SECONDARY PRODUCTS: Gears, MTB Parts & Complete Bikes
     {
         id: 21,
         name: "SMITH Mainline Helmet & Goggle Set",
         nameJa: "SMITH Mainline フルフェイスヘルメット＆ゴーグルセット",
         category: "gears",
-        type: "merch",
+        type: "bikes",
         price: 22500,
+        stock: 3,
         specs: "SMITH Mainline full-face helmet in Size Medium, comes with its original storage bag.",
         specsJa: "SMITH Mainline フルフェイスヘルメット（Mサイズ）、純正収納バッグ付属。",
         image: "images/parts/smith helmet.jpg",
@@ -259,8 +282,9 @@ const products = [
         name: "Fox Speedframe Pro Helmet",
         nameJa: "Fox Speedframe Pro ヘルメット",
         category: "gears",
-        type: "merch",
+        type: "bikes",
         price: 20999,
+        stock: 4,
         specs: "Adjustable visor, optimized ventilation ports, and extended coverage on the back of the head typical for trail and enduro riding.",
         specsJa: "調整可能なバイザー、最適化されたベンチレーションポート、トレイル＆エンデューロ向けの後頭部拡張カバー。",
         image: "images/parts/fox profame.jpg",
@@ -274,11 +298,12 @@ const products = [
         id: 23,
         name: "Yeti Cycles / WTB",
         nameJa: "Yeti Cycles / WTB ギアセット",
-        category: "gears",
-        type: "merch",
+        category: "parts",
+        type: "bikes",
         price: 20999,
-        specs: "SMITH Mainline full-face helmet in Size Medium, comes with its original storage bag.",
-        specsJa: "トレイル＆マウンテンライド向けギア（純正収納バッグ付属）。",
+        stock: 2,
+        specs: "Yeti Cycles & WTB trail riding parts and accessories set.",
+        specsJa: "トレイル＆マウンテンライド向けパーツ・ギアセット。",
         image: "images/parts/yeti cycles.jpg",
         images: [
             "images/parts/yeti cycles1st.jpg",
@@ -286,8 +311,6 @@ const products = [
             "images/parts/yeti cycles3rd.jpg"
         ]
     },
-
-    // SECONDARY PRODUCTS: MTB Parts & Complete Bikes
     {
         id: 24,
         name: "SRAM Code R hydraulic disc brake lever",
@@ -295,6 +318,7 @@ const products = [
         category: "parts",
         type: "bikes",
         price: 8500,
+        stock: 5,
         specs: "Imported Japan Stock, 4-Piston.",
         specsJa: "日本国内在庫輸入品、4ピストン仕様。",
         image: "images/parts/trp evo.jpg",
@@ -311,6 +335,7 @@ const products = [
         category: "parts",
         type: "bikes",
         price: 58000,
+        stock: 2,
         specs: "Full Suspension Alloy Frame, Rear Shock Included, Boost 148 Spacing",
         specsJa: "フルサスペンション・アルミフレーム、リアショック付属、Boost 148規格",
         image: "images/parts/rocky mountain.jpg"
@@ -322,6 +347,7 @@ const products = [
         category: "parts",
         type: "bikes",
         price: 74000,
+        stock: 1,
         specs: "Transition Downhill Frame w/ headset",
         specsJa: "Transition ダウンヒルフレーム（ヘッドセット付属）",
         image: "images/bikes/tr11bro.jpg",
@@ -338,6 +364,7 @@ const products = [
         category: "bikes",
         type: "bikes",
         price: 138000,
+        stock: 2,
         specs: "SRAM 1x12 Speed, Öhlins Air Suspension, SRAM Code R Brakes, Medium",
         specsJa: "SRAM 1x12速、Öhlins エアサスペンション、SRAM Code R ブレーキ、Mサイズ",
         image: "images/bikes/bold linkin.jpg",
@@ -354,6 +381,7 @@ const products = [
         category: "bikes",
         type: "bikes",
         price: 200000,
+        stock: 0,
         specs: "Aggressive long-travel enduro bike built to conquer high-speed downhill trails and rough technical terrain.",
         specsJa: "高速ダウンヒルや過酷なテクニカル地形を走破するために設計されたロングトラベル・エンデューロバイク。",
         image: "images/bikes/trek.jpg",
@@ -370,6 +398,7 @@ const products = [
         category: "bikes",
         type: "bikes",
         price: 250000,
+        stock: 1,
         specs: "Versatile all-mountain trail bike with adjustable geometry, engineered for smooth climbing and aggressive descents.",
         specsJa: "ジオメトリ調整機能を備えた万能オールマウンテン・トレイルバイク。スムーズな登坂と攻める下りを両立。",
         image: "images/bikes/specialized.jpg",
@@ -380,6 +409,47 @@ const products = [
         ]
     }
 ];
+
+function loadStoreProducts() {
+    try {
+        const raw = localStorage.getItem("yama_products_db");
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+                return parsed;
+            }
+        }
+    } catch (_) {}
+    return DEFAULT_STORE_PRODUCTS;
+}
+
+function getAvailableStockForProduct(product) {
+    if (!product) return 0;
+    const latest = loadStoreProducts().find(p => String(p.id) === String(product.id));
+    const rawStock = latest && typeof latest.stock === "number" ? latest.stock : product.stock;
+    return typeof rawStock === "number" ? Math.max(0, rawStock) : 99;
+}
+
+function deductOrderedStock(orderedItems) {
+    const currentDb = loadStoreProducts();
+    let changed = false;
+
+    orderedItems.forEach(ordered => {
+        const qtyToDeduct = Math.max(0, parseInt(ordered.quantity ?? ordered.qty ?? 1, 10) || 1);
+        const target = currentDb.find(p => String(p.id) === String(ordered.id));
+        if (target && typeof target.stock === "number") {
+            target.stock = Math.max(0, target.stock - qtyToDeduct);
+            changed = true;
+        }
+    });
+
+    if (changed) {
+        localStorage.setItem("yama_products_db", JSON.stringify(currentDb));
+    }
+    products = loadStoreProducts();
+}
+
+let products = loadStoreProducts();
 
 const translations = {
     en: {
@@ -884,6 +954,7 @@ function applyStaticTranslations() {
 }
 
 function refreshActiveViewsAfterLangChange() {
+    products = loadStoreProducts();
     const grid = document.getElementById("products-grid");
     if (grid) {
         filterCategory(activeCategoryFilter);
@@ -1175,6 +1246,7 @@ function formatLocalizedAddressRecord(state) {
 
 // Initialize Page
 document.addEventListener("DOMContentLoaded", () => {
+    products = loadStoreProducts();
     applyStaticTranslations();
     updateCartBadge();
 
@@ -1182,8 +1254,20 @@ document.addEventListener("DOMContentLoaded", () => {
     if (grid) {
         const urlParams = new URLSearchParams(window.location.search);
         const categoryParam = urlParams.get("category");
+        const searchParam = (urlParams.get("search") || "").trim();
 
-        if (categoryParam) {
+        if (searchParam) {
+            const searchInput = document.getElementById("search-input");
+            if (searchInput) searchInput.value = searchParam;
+            const q = searchParam.toLowerCase();
+            renderProducts(products.filter(p =>
+                String(p.name || "").toLowerCase().includes(q)
+                || String(p.nameJa || "").toLowerCase().includes(q)
+                || String(p.category || "").toLowerCase().includes(q)
+                || String(p.specs || "").toLowerCase().includes(q)
+                || String(p.specsJa || "").toLowerCase().includes(q)
+            ));
+        } else if (categoryParam) {
             filterCategory(categoryParam);
         } else {
             renderProducts(products);
@@ -1269,6 +1353,7 @@ function formatProductSpecsHTML(specsText) {
 }
 
 function renderProductDetailPage() {
+    products = loadStoreProducts();
     const container = document.getElementById("product-detail-container");
     if (!container) return;
 
@@ -1377,6 +1462,7 @@ function adjustDetailQty(change) {
 }
 
 function addDetailToCart(productId, goToPayPalCheckout) {
+    products = loadStoreProducts();
     const product = products.find(p => p.id === productId);
     if (!product) return;
 
@@ -1385,17 +1471,31 @@ function addDetailToCart(productId, goToPayPalCheckout) {
         return;
     }
 
+    const availableStock = getAvailableStockForProduct(product);
+    if (availableStock <= 0) {
+        showToast(t("availabilityNote"), `${getProductName(product)} is currently out of stock.`);
+        return;
+    }
+
     const qtyInput = document.getElementById("pdp-qty-input");
-    const quantity = qtyInput ? Math.max(1, parseInt(qtyInput.value, 10) || 1) : 1;
+    const requestedQty = qtyInput ? Math.max(1, parseInt(qtyInput.value, 10) || 1) : 1;
     const chosenSize = selectedDetailSize || null;
 
     const existingIndex = cart.findIndex(item => item.id === productId && (item.selectedSize || null) === chosenSize);
+    const currentInCart = existingIndex > -1 ? (cart[existingIndex].quantity || 1) : 0;
+    const totalDesired = currentInCart + requestedQty;
+
+    if (totalDesired > availableStock) {
+        showToast(t("availabilityNote"), `${getProductName(product)} only has ${availableStock} in stock.`);
+        return;
+    }
+
     if (existingIndex > -1) {
-        cart[existingIndex].quantity = (cart[existingIndex].quantity || 1) + quantity;
+        cart[existingIndex].quantity = totalDesired;
     } else {
         cart.push({
             ...product,
-            quantity,
+            quantity: requestedQty,
             selectedSize: chosenSize
         });
     }
@@ -1413,11 +1513,12 @@ function addDetailToCart(productId, goToPayPalCheckout) {
     const sizeNote = chosenSize ? t("sizeSuffix", { size: chosenSize }) : "";
     showToast(
         t("addedToCartTitle"),
-        t("addedToCartBody", { qty: quantity, name: getProductName(product), size: sizeNote })
+        t("addedToCartBody", { qty: requestedQty, name: getProductName(product), size: sizeNote })
     );
 }
 
 function openQuickView(productId) {
+    products = loadStoreProducts();
     const product = products.find(p => p.id === productId);
     if (!product) return;
 
@@ -1531,6 +1632,7 @@ function adjustQvQty(change) {
 }
 
 function addQvToCart(productId) {
+    products = loadStoreProducts();
     const product = products.find(p => p.id === productId);
     const qtyInput = document.getElementById("qv-qty-input");
     const quantity = qtyInput ? Math.max(1, parseInt(qtyInput.value, 10) || 1) : 1;
@@ -1542,9 +1644,23 @@ function addQvToCart(productId) {
         return;
     }
 
+    const availableStock = getAvailableStockForProduct(product);
+    if (availableStock <= 0) {
+        showToast(t("availabilityNote"), `${getProductName(product)} is currently out of stock.`);
+        return;
+    }
+
     const existingIndex = cart.findIndex(item => item.id === productId && item.selectedSize === (selectedQvSize || null));
+    const currentInCart = existingIndex > -1 ? (cart[existingIndex].quantity || 1) : 0;
+    const totalDesired = currentInCart + quantity;
+
+    if (totalDesired > availableStock) {
+        showToast(t("availabilityNote"), `${getProductName(product)} only has ${availableStock} in stock.`);
+        return;
+    }
+
     if (existingIndex > -1) {
-        cart[existingIndex].quantity = (cart[existingIndex].quantity || 1) + quantity;
+        cart[existingIndex].quantity = totalDesired;
     } else {
         cart.push({
             ...product,
@@ -1565,6 +1681,7 @@ function addQvToCart(productId) {
 
 // Filter Categories
 function filterCategory(cat) {
+    products = loadStoreProducts();
     activeCategoryFilter = cat || "all";
 
     const grid = document.getElementById("products-grid");
@@ -1611,7 +1728,7 @@ function closeModal(id) {
     }
 }
 
-// Order Tracking Simulation
+// Order Tracking Lookup (Checks yama_orders_db first, then fallback transit estimate)
 function processTracking() {
     const trackInput = document.getElementById("track-input");
     const resultBox = document.getElementById("tracking-result");
@@ -1620,13 +1737,40 @@ function processTracking() {
 
     const val = trackInput.value.trim();
     if (val === "") {
-        alert(t("enterValidRef"));
+        showToast(t("missingInfoTitle"), t("enterValidRef"));
         return;
     }
 
+    const normalizedRef = val.toUpperCase();
+    let storedOrders = [];
+    try {
+        storedOrders = JSON.parse(localStorage.getItem("yama_orders_db")) || [];
+    } catch (_) {
+        storedOrders = [];
+    }
+
+    const matchedOrder = storedOrders.find(o => String(o.id || o.trackingId || "").toUpperCase() === normalizedRef);
+
     resultBox.style.display = "block";
+
+    if (matchedOrder) {
+        const orderStatus = matchedOrder.status || "Processing";
+        const customerName = typeof matchedOrder.customer === "string"
+            ? matchedOrder.customer
+            : (matchedOrder.customer?.fullName || matchedOrder.customerName || "Customer");
+        const orderTotalPhp = Number(matchedOrder.total ?? matchedOrder.grandTotal ?? 0);
+
+        resultBox.innerHTML = `
+            <strong>${ygEscape(t("orderStatusFor", { ref: normalizedRef }))}</strong><br>
+            <p><i class="fa-solid fa-box"></i> ${ygEscape(t("statusLabel"))} <strong>${ygEscape(orderStatus)}</strong></p>
+            <p>${ygEscape(t("customerDeliveryHeading"))}: <strong>${ygEscape(customerName)}</strong> &mdash; <strong>${ygEscape(formatPrice(orderTotalPhp, matchedOrder.currency || getActiveCurrency()))}</strong></p>
+            <p><small>${ygEscape(t("reinforcedNote"))}</small></p>
+        `;
+        return;
+    }
+
     resultBox.innerHTML = `
-        <strong>${ygEscape(t("orderStatusFor", { ref: val.toUpperCase() }))}</strong><br>
+        <strong>${ygEscape(t("orderStatusFor", { ref: normalizedRef }))}</strong><br>
         <p><i class="fa-solid fa-ship"></i> ${ygEscape(t("statusLabel"))} <strong>${ygEscape(t("statusInTransit"))}</strong></p>
         <p>${ygEscape(t("estArrival"))}</p>
         <p><small>${ygEscape(t("reinforcedNote"))}</small></p>
@@ -1643,6 +1787,7 @@ function trackFromBanner() {
 }
 
 function addToCart(id) {
+    products = loadStoreProducts();
     const item = products.find(p => p.id === id);
     if (!item) return;
 
@@ -1651,9 +1796,21 @@ function addToCart(id) {
         return;
     }
 
+    const availableStock = getAvailableStockForProduct(item);
+    if (availableStock <= 0) {
+        showToast(t("availabilityNote"), `${getProductName(item)} is currently out of stock.`);
+        return;
+    }
+
     const existingIndex = cart.findIndex(p => p.id === id && !p.selectedSize);
+    const currentInCart = existingIndex > -1 ? (cart[existingIndex].quantity || 1) : 0;
+    if (currentInCart + 1 > availableStock) {
+        showToast(t("availabilityNote"), `${getProductName(item)} only has ${availableStock} in stock.`);
+        return;
+    }
+
     if (existingIndex > -1) {
-        cart[existingIndex].quantity = (cart[existingIndex].quantity || 1) + 1;
+        cart[existingIndex].quantity = currentInCart + 1;
     } else {
         cart.push({
             ...item,
@@ -1962,6 +2119,14 @@ function renderCartModalContent() {
 
 function proceedToCheckout() {
     if (cart.length === 0) return;
+
+    const overStockItem = cart.find(item => (item.quantity || 1) > getAvailableStockForProduct(item));
+    if (overStockItem) {
+        const available = getAvailableStockForProduct(overStockItem);
+        showToast(t("availabilityNote"), `${getProductName(overStockItem)} only has ${available} in stock.`);
+        return;
+    }
+
     currentCheckoutStep = 'checkout';
     renderCartModalContent();
 }
@@ -1979,9 +2144,21 @@ function selectBilling(mode) {
 }
 
 function updateCartItemQty(index, change) {
+    if (!cart[index]) return;
     if (!cart[index].quantity) cart[index].quantity = 1;
-    cart[index].quantity += change;
-    if (cart[index].quantity < 1) cart[index].quantity = 1;
+
+    const maxStock = getAvailableStockForProduct(cart[index]);
+    const nextQty = cart[index].quantity + change;
+
+    if (nextQty < 1) {
+        cart[index].quantity = 1;
+    } else if (change > 0 && nextQty > maxStock) {
+        cart[index].quantity = Math.max(1, maxStock);
+        showToast(t("availabilityNote"), `${getProductName(cart[index])}: max ${maxStock} available.`);
+    } else {
+        cart[index].quantity = nextQty;
+    }
+
     saveCart();
     renderCartModalContent();
 }
@@ -1999,6 +2176,13 @@ function completeShopifyOrder(e) {
     e.preventDefault();
     captureCheckoutFormState();
 
+    const overStockItem = cart.find(item => (item.quantity || 1) > getAvailableStockForProduct(item));
+    if (overStockItem) {
+        const available = getAvailableStockForProduct(overStockItem);
+        showToast(t("availabilityNote"), `${getProductName(overStockItem)} only has ${available} in stock.`);
+        return;
+    }
+
     const email = checkoutFormState.email.trim();
     const deliveryRecord = formatLocalizedAddressRecord(checkoutFormState);
 
@@ -2015,9 +2199,30 @@ function completeShopifyOrder(e) {
     const estimatedTaxesPhp = subtotalPhp * TAX_RATE;
     const grandTotalPhp = subtotalPhp + shippingFeePhp + estimatedTaxesPhp;
     const currency = getActiveCurrency();
+    const trackingId = "YG-" + Math.floor(1000 + Math.random() * 9000);
+    const customerDisplayName = deliveryRecord.fullName || email || "Customer";
+
+    const normalizedItems = cart.map(item => {
+        const qty = item.quantity || 1;
+        return {
+            id: item.id,
+            name: item.name,
+            nameJa: item.nameJa || item.name,
+            price: item.price,
+            quantity: qty,
+            qty,
+            selectedSize: item.selectedSize || null,
+            image: item.image
+        };
+    });
 
     const order = {
-        trackingId: "YG-" + Math.floor(1000 + Math.random() * 9000),
+        id: trackingId,
+        trackingId,
+        customerName: customerDisplayName,
+        payment: selectedPaymentMethod.toUpperCase(),
+        total: grandTotalPhp,
+        status: "Processing",
         date: new Date().toLocaleDateString(currentLang === "ja" ? "ja-JP" : "en-PH", {
             year: "numeric",
             month: "short",
@@ -2027,7 +2232,7 @@ function completeShopifyOrder(e) {
         exchangeRate: currency === "JPY" ? PHP_TO_JPY_RATE : 1,
         customer: {
             country: deliveryRecord.country,
-            fullName: deliveryRecord.fullName,
+            fullName: customerDisplayName,
             email,
             phone: deliveryRecord.phone,
             address: deliveryRecord.address
@@ -2040,15 +2245,7 @@ function completeShopifyOrder(e) {
             address: billingRecord.address
         },
         paymentMethod: selectedPaymentMethod,
-        items: cart.map(item => ({
-            id: item.id,
-            name: item.name,
-            nameJa: item.nameJa || item.name,
-            price: item.price,
-            quantity: item.quantity || 1,
-            selectedSize: item.selectedSize || null,
-            image: item.image
-        })),
+        items: normalizedItems,
         subtotal: subtotalPhp,
         shippingFee: shippingFeePhp,
         estimatedTaxes: estimatedTaxesPhp,
@@ -2058,6 +2255,15 @@ function completeShopifyOrder(e) {
     const existingOrders = JSON.parse(localStorage.getItem("yama_orders_db")) || [];
     existingOrders.unshift(order);
     localStorage.setItem("yama_orders_db", JSON.stringify(existingOrders));
+
+    deductOrderedStock(normalizedItems);
+
+    if (document.getElementById("products-grid")) {
+        filterCategory(activeCategoryFilter);
+    }
+    if (document.getElementById("product-detail-container")) {
+        renderProductDetailPage();
+    }
 
     cart = [];
     saveCart();
@@ -2108,13 +2314,14 @@ function renderOrderReceipt(order) {
 
     const itemsRows = order.items.map(item => {
         const itemName = getProductName(item);
-        const lineTotal = item.price * item.quantity;
+        const qty = item.quantity || item.qty || 1;
+        const lineTotal = item.price * qty;
         const sizeBadge = item.selectedSize ? ` <small>${ygEscape(t("sizeSuffix", { size: item.selectedSize }))}</small>` : "";
         return `
             <div style="display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid #eee; font-size:13px;">
                 <div>
                     <strong>${ygEscape(itemName)}</strong>${sizeBadge}
-                    <div style="color:#666;">${ygEscape(t("qtyShort"))} ${item.quantity} &times; ${ygEscape(fmt(item.price))}</div>
+                    <div style="color:#666;">${ygEscape(t("qtyShort"))} ${qty} &times; ${ygEscape(fmt(item.price))}</div>
                 </div>
                 <div style="font-weight:600; white-space:nowrap;">
                     ${ygEscape(fmt(lineTotal))}

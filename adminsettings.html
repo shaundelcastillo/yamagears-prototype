@@ -50,7 +50,7 @@
 
         <div class="content-body">
             <div class="settings-grid">
-                
+
                 <!-- Store Profile Section -->
                 <div class="card">
                     <div class="card-header">
@@ -103,17 +103,21 @@
                     <div class="data-actions">
                         <div class="action-desc">
                             <strong>Export Database Backup</strong>
-                            <p>Download a JSON backup of products and order records.</p>
+                            <p>Download a JSON backup of products, orders, inquiries, and settings.</p>
                         </div>
-                        <button class="btn btn-secondary" onclick="exportDatabase()"><i class="fa-solid fa-download"></i> Export Data</button>
+                        <button type="button" class="btn btn-secondary" onclick="exportDatabase()">
+                            <i class="fa-solid fa-download"></i> Export Data
+                        </button>
                     </div>
                     <hr class="divider">
                     <div class="data-actions">
                         <div class="action-desc">
                             <strong>Reset Database to Default</strong>
-                            <p>Restore products and orders back to the default sample dataset.</p>
+                            <p>Restore products, orders, inquiries, and settings back to the default sample dataset.</p>
                         </div>
-                        <button class="btn btn-danger" onclick="resetDatabase()"><i class="fa-solid fa-rotate-left"></i> Reset System</button>
+                        <button type="button" class="btn btn-danger" onclick="resetDatabase()">
+                            <i class="fa-solid fa-rotate-left"></i> Reset System
+                        </button>
                     </div>
                 </div>
 
