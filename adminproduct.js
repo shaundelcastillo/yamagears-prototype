@@ -410,7 +410,12 @@ const DEFAULT_ADMIN_PRODUCTS = [
     }
 ];
 
-const CATALOG_SYNC_VERSION = "v7_no_image_url_field";
+const CATALOG_SYNC_VERSION = "v12_zero_scrollbars_slot_photos_and_specs";
+const MAX_PRODUCT_PHOTOS = 3;
+const FALLBACK_PRODUCT_PHOTO = "images/jerseymtb-black.jpg";
+
+let modalPhotoSlots = [FALLBACK_PRODUCT_PHOTO];
+let pendingSlotReplaceIndex = null;
 
 function syncCatalogWithStorefront() {
     const syncVersion = localStorage.getItem("yama_products_sync_ver");
@@ -462,9 +467,289 @@ function escapeAdminHtml(value) {
     })[char]);
 }
 
+function getNormalizedProductPhotos(product) {
+    if (!product) return [FALLBACK_PRODUCT_PHOTO];
+    const list = Array.isArray(product.images) && product.images.length > 0
+        ? product.images.filter(Boolean)
+        : [product.image || FALLBACK_PRODUCT_PHOTO];
+    return list.slice(0, MAX_PRODUCT_PHOTOS);
+}
+
+// Expands #prod-specs naturally with no inner scrollbar
+function autoResizeSpecsTextarea(el) {
+    if (!el) return;
+    const minHeight = 76;
+    el.style.setProperty("overflow", "hidden", "important");
+    el.style.setProperty("overflow-y", "hidden", "important");
+    el.style.height = "auto";
+    el.style.height = `${Math.max(minHeight, el.scrollHeight + 4)}px`;
+}
+
+function ensureAdjustableSpecsField() {
+    let specsEl = document.getElementById("prod-specs");
+    if (!specsEl) return;
+
+    if (specsEl.tagName.toLowerCase() !== "textarea") {
+        const textarea = document.createElement("textarea");
+        textarea.id = specsEl.id;
+        textarea.name = specsEl.name || "prod-specs";
+        textarea.className = specsEl.className || "form-control";
+        textarea.placeholder = specsEl.placeholder || "Enter specifications or build details...";
+        textarea.rows = 3;
+        textarea.value = specsEl.value || "";
+        specsEl.replaceWith(textarea);
+        specsEl = textarea;
+    }
+
+    specsEl.style.resize = "none";
+    specsEl.style.minHeight = "76px";
+    specsEl.style.maxHeight = "none";
+    specsEl.style.lineHeight = "1.45";
+    specsEl.style.setProperty("overflow", "hidden", "important");
+    specsEl.style.setProperty("overflow-y", "hidden", "important");
+
+    if (!specsEl.dataset.autoResizeBound) {
+        specsEl.addEventListener("input", () => autoResizeSpecsTextarea(specsEl));
+        specsEl.dataset.autoResizeBound = "true";
+    }
+
+    autoResizeSpecsTextarea(specsEl);
+}
+
+function setSpecsValue(value) {
+    ensureAdjustableSpecsField();
+    const specsEl = document.getElementById("prod-specs");
+    if (!specsEl) return;
+    specsEl.value = value ?? "";
+    autoResizeSpecsTextarea(specsEl);
+    requestAnimationFrame(() => autoResizeSpecsTextarea(specsEl));
+}
+
+function updatePhotoStatusText(customMessage) {
+    const status = document.getElementById("prod-photo-status");
+    if (!status) return;
+    if (customMessage) {
+        status.textContent = customMessage;
+        return;
+    }
+    status.textContent = `Slots in use: ${modalPhotoSlots.length} / ${MAX_PRODUCT_PHOTOS}. Slot #1 (Main) is the primary store image.`;
+}
+
+function renderPhotoPreviewStrip(photos = modalPhotoSlots) {
+    const container = document.getElementById("prod-photo-previews");
+    if (!container) return;
+
+    modalPhotoSlots = (Array.isArray(photos) && photos.length > 0)
+        ? photos.filter(Boolean).slice(0, MAX_PRODUCT_PHOTOS)
+        : [FALLBACK_PRODUCT_PHOTO];
+
+    container.innerHTML = modalPhotoSlots.map((src, idx) => {
+        const isFirst = idx === 0;
+        const isLast = idx === modalPhotoSlots.length - 1;
+        const slotLabel = isFirst ? "1st (Main)" : `#${idx + 1}`;
+
+        return `
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 6px; border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px solid ${isFirst ? '#f39c12' : '#444'}; width: 92px;">
+                <div style="position: relative; width: 76px; height: 76px;">
+                    <img src="${escapeAdminHtml(src)}" alt="Photo ${idx + 1}"
+                         style="width: 76px; height: 76px; object-fit: cover; border-radius: 6px; display: block;"
+                         onerror="this.onerror=null; this.src='${FALLBACK_PRODUCT_PHOTO}';">
+                    <span style="position: absolute; bottom: 3px; left: 3px; background: rgba(0,0,0,0.8); color: ${isFirst ? '#fbbf24' : '#fff'}; font-size: 10px; font-weight: 600; padding: 1px 5px; border-radius: 4px;">
+                        ${slotLabel}
+                    </span>
+                </div>
+                <div style="display: flex; gap: 3px; width: 100%; justify-content: center;">
+                    <button type="button" onclick="triggerSingleSlotReplace(${idx})" title="Replace photo ${idx + 1}"
+                            style="flex: 1; font-size: 10px; padding: 2px 4px; border-radius: 4px; border: 1px solid #555; background: #262626; color: #eee; cursor: pointer;">
+                        Replace
+                    </button>
+                    ${!isFirst ? `
+                        <button type="button" onclick="promotePhotoToMain(${idx})" title="Set as 1st (Main) photo"
+                                style="font-size: 10px; padding: 2px 5px; border-radius: 4px; border: 1px solid #d97706; background: rgba(243,156,18,0.15); color: #fbbf24; cursor: pointer;">
+                            1st
+                        </button>
+                    ` : ""}
+                </div>
+                <div style="display: flex; gap: 3px; width: 100%; justify-content: space-between;">
+                    <button type="button" onclick="movePhotoSlot(${idx}, -1)" ${isFirst ? "disabled" : ""} title="Move left"
+                            style="flex: 1; font-size: 10px; padding: 2px 4px; border-radius: 4px; border: 1px solid #444; background: #1e1e1e; color: ${isFirst ? '#666' : '#ddd'}; cursor: ${isFirst ? 'not-allowed' : 'pointer'};">
+                        ←
+                    </button>
+                    <button type="button" onclick="movePhotoSlot(${idx}, 1)" ${isLast ? "disabled" : ""} title="Move right"
+                            style="flex: 1; font-size: 10px; padding: 2px 4px; border-radius: 4px; border: 1px solid #444; background: #1e1e1e; color: ${isLast ? '#666' : '#ddd'}; cursor: ${isLast ? 'not-allowed' : 'pointer'};">
+                        →
+                    </button>
+                    ${modalPhotoSlots.length > 1 ? `
+                        <button type="button" onclick="removePhotoSlot(${idx})" title="Remove photo ${idx + 1}"
+                                style="font-size: 10px; padding: 2px 5px; border-radius: 4px; border: 1px solid #7f1d1d; background: rgba(220,53,69,0.16); color: #f87171; cursor: pointer;">
+                            ×
+                        </button>
+                    ` : ""}
+                </div>
+            </div>
+        `;
+    }).join("");
+
+    updatePhotoStatusText();
+}
+
+function triggerSingleSlotReplace(index) {
+    const slotInput = document.getElementById("prod-single-slot-file");
+    if (!slotInput) return;
+    pendingSlotReplaceIndex = index;
+    slotInput.value = "";
+    slotInput.click();
+}
+
+function movePhotoSlot(index, delta) {
+    const targetIndex = index + delta;
+    if (targetIndex < 0 || targetIndex >= modalPhotoSlots.length) return;
+    const updated = [...modalPhotoSlots];
+    const [moved] = updated.splice(index, 1);
+    updated.splice(targetIndex, 0, moved);
+    renderPhotoPreviewStrip(updated);
+}
+
+function promotePhotoToMain(index) {
+    if (index <= 0 || index >= modalPhotoSlots.length) return;
+    const updated = [...modalPhotoSlots];
+    const [chosen] = updated.splice(index, 1);
+    updated.unshift(chosen);
+    renderPhotoPreviewStrip(updated);
+}
+
+function removePhotoSlot(index) {
+    if (modalPhotoSlots.length <= 1) return;
+    const updated = modalPhotoSlots.filter((_, i) => i !== index);
+    renderPhotoPreviewStrip(updated);
+}
+
+function ensurePhotoUploadControl() {
+    const form = document.getElementById("product-form");
+    if (!form) return;
+
+    ensureAdjustableSpecsField();
+
+    if (document.getElementById("prod-image-file")) return;
+
+    const footer = form.querySelector(".modal-footer");
+    const group = document.createElement("div");
+    group.className = "form-group";
+    group.id = "prod-photo-upload-group";
+    group.innerHTML = `
+        <label for="prod-image-file">Product Photos (1st Main, 2nd, 3rd)</label>
+        <input type="file" id="prod-image-file" accept="image/*" multiple class="form-control">
+        <input type="file" id="prod-single-slot-file" accept="image/*" style="display: none;">
+        <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 8px;">
+            <div id="prod-photo-previews" style="display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap;"></div>
+            <small id="prod-photo-status" style="color: var(--text-muted);">Choose up to 3 photos, or use Replace / ← / → / 1st on any individual slot.</small>
+        </div>
+    `;
+
+    if (footer) {
+        form.insertBefore(group, footer);
+    } else {
+        form.appendChild(group);
+    }
+
+    document.getElementById("prod-image-file").addEventListener("change", handlePhotoFileSelection);
+    document.getElementById("prod-single-slot-file").addEventListener("change", handleSingleSlotFileSelection);
+}
+
+function compressImageFile(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+                const maxSize = 800;
+                let { width, height } = img;
+                if (width > maxSize || height > maxSize) {
+                    if (width >= height) {
+                        height = Math.round((height * maxSize) / width);
+                        width = maxSize;
+                    } else {
+                        width = Math.round((width * maxSize) / height);
+                        height = maxSize;
+                    }
+                }
+
+                const canvas = document.createElement("canvas");
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(img, 0, 0, width, height);
+
+                resolve(canvas.toDataURL("image/jpeg", 0.82));
+            };
+            img.onerror = reject;
+            img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
+}
+
+async function handleSingleSlotFileSelection(event) {
+    const file = event.target.files && event.target.files[0];
+    const slotIndex = pendingSlotReplaceIndex;
+    pendingSlotReplaceIndex = null;
+    if (!file || slotIndex === null || slotIndex < 0 || slotIndex >= MAX_PRODUCT_PHOTOS) return;
+
+    updatePhotoStatusText(`Updating slot #${slotIndex + 1} with ${file.name}...`);
+    try {
+        const compressed = await compressImageFile(file);
+        const updated = [...modalPhotoSlots];
+        updated[slotIndex] = compressed;
+        renderPhotoPreviewStrip(updated);
+        updatePhotoStatusText(`Updated slot #${slotIndex + 1} (${file.name}). Click "Save Product" to apply.`);
+    } catch (_) {
+        updatePhotoStatusText("Could not process replacement photo. Try another image.");
+    }
+}
+
+async function handlePhotoFileSelection(event) {
+    const allFiles = Array.from(event.target.files || []);
+    if (allFiles.length === 0) return;
+
+    const selectedFiles = allFiles.slice(0, MAX_PRODUCT_PHOTOS);
+    updatePhotoStatusText(
+        allFiles.length > MAX_PRODUCT_PHOTOS
+            ? `Compressing first ${MAX_PRODUCT_PHOTOS} of ${allFiles.length} selected photos...`
+            : `Compressing ${selectedFiles.length} photo(s)...`
+    );
+
+    try {
+        const compressedPhotos = await Promise.all(selectedFiles.map(compressImageFile));
+        renderPhotoPreviewStrip(compressedPhotos);
+        updatePhotoStatusText(
+            `Loaded ${compressedPhotos.length} photo(s) in order: ${selectedFiles.map((f, i) => `#${i + 1} ${f.name}`).join(", ")}`
+        );
+    } catch (_) {
+        updatePhotoStatusText("Could not process selected photo(s). Try another image.");
+    }
+}
+
+function setModalPhotoState(photosOrUrl) {
+    ensurePhotoUploadControl();
+    const fileInput = document.getElementById("prod-image-file");
+    const slotInput = document.getElementById("prod-single-slot-file");
+    pendingSlotReplaceIndex = null;
+
+    const photos = Array.isArray(photosOrUrl)
+        ? photosOrUrl.filter(Boolean).slice(0, MAX_PRODUCT_PHOTOS)
+        : [photosOrUrl || FALLBACK_PRODUCT_PHOTO];
+
+    if (fileInput) fileInput.value = "";
+    if (slotInput) slotInput.value = "";
+    renderPhotoPreviewStrip(photos);
+}
+
 let productCatalog = syncCatalogWithStorefront();
 
 document.addEventListener("DOMContentLoaded", () => {
+    ensureAdjustableSpecsField();
+    ensurePhotoUploadControl();
     productCatalog = syncCatalogWithStorefront();
     filterProducts();
 
@@ -506,13 +791,16 @@ function renderProductTable(items) {
         const sizeDisplay = p.sizes && p.sizes.length > 0
             ? `<br><small style="color:#f39c12;">Sizes: ${escapeAdminHtml(p.sizes.join(', '))}</small>`
             : '';
+        const normalizedPhotos = getNormalizedProductPhotos(p);
+        const photoCount = normalizedPhotos.length;
         const safeName = escapeAdminHtml(p.name);
         const safeSpecs = escapeAdminHtml(p.specs);
-        const safeImg = escapeAdminHtml(p.image || "images/jerseymtb-black.jpg");
+        const safeImg = escapeAdminHtml(normalizedPhotos[0] || p.image || FALLBACK_PRODUCT_PHOTO);
 
         tr.innerHTML = `
             <td>
-                <img src="${safeImg}" class="img-thumb" alt="${safeName}" onerror="this.onerror=null; this.src='images/jerseymtb-black.jpg';">
+                <img src="${safeImg}" class="img-thumb" alt="${safeName}" onerror="this.onerror=null; this.src='${FALLBACK_PRODUCT_PHOTO}';">
+                <br><small style="color:var(--text-muted);">${photoCount} photo${photoCount === 1 ? '' : 's'}</small>
             </td>
             <td>
                 <strong>${safeName}</strong>${sizeDisplay}<br>
@@ -571,6 +859,8 @@ function openAddModal() {
     document.getElementById("prod-type").value = "merch";
     document.getElementById("prod-sizes").value = "S, M, L, XL, 2XL, 3XL";
 
+    setSpecsValue("");
+    setModalPhotoState([FALLBACK_PRODUCT_PHOTO]);
     toggleSizeField();
     document.getElementById("product-modal").style.display = "flex";
 }
@@ -585,10 +875,10 @@ function openEditModal(id) {
     document.getElementById("prod-category").value = product.category;
     document.getElementById("prod-price").value = product.price;
     document.getElementById("prod-stock").value = product.stock ?? 10;
-    document.getElementById("prod-specs").value = product.specs;
-
     document.getElementById("prod-sizes").value = product.sizes ? product.sizes.join(", ") : "";
 
+    setSpecsValue(product.specs);
+    setModalPhotoState(getNormalizedProductPhotos(product));
     toggleSizeField();
 
     document.getElementById("modal-title").innerText = "Edit Product";
@@ -617,6 +907,11 @@ function handleFormSubmit(e) {
         sizes = sizesInput ? sizesInput.split(",").map(s => s.trim()).filter(s => s !== "") : [];
     }
 
+    const nextGallery = modalPhotoSlots.length > 0
+        ? modalPhotoSlots.slice(0, MAX_PRODUCT_PHOTOS)
+        : [FALLBACK_PRODUCT_PHOTO];
+    const nextImage = nextGallery[0] || FALLBACK_PRODUCT_PHOTO;
+
     if (id) {
         const index = productCatalog.findIndex(p => p.id == id);
         if (index !== -1) {
@@ -629,7 +924,8 @@ function handleFormSubmit(e) {
                 price,
                 stock,
                 specs,
-                image: productCatalog[index].image || "images/jerseymtb-black.jpg",
+                image: nextImage,
+                images: nextGallery,
                 sizes
             };
         }
@@ -642,7 +938,8 @@ function handleFormSubmit(e) {
             price,
             stock,
             specs,
-            image: "images/jerseymtb-black.jpg",
+            image: nextImage,
+            images: nextGallery,
             sizes
         };
         productCatalog.push(newProduct);

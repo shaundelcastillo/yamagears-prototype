@@ -1,0 +1,110 @@
+.page-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.page-header-row p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-top: 0.25rem;
+}
+
+.amount-cell {
+    color: var(--success);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.receipt-no-badge {
+    font-family: Consolas, Monaco, monospace;
+    font-size: 0.82rem;
+    background-color: var(--bg-dark);
+    border: 1px solid var(--border-color);
+    padding: 0.25rem 0.55rem;
+    border-radius: 4px;
+    color: var(--text-main);
+    white-space: nowrap;
+}
+
+.receipt-box {
+    background-color: var(--bg-dark);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 1.25rem;
+    line-height: 1.75;
+    font-size: 0.92rem;
+}
+
+.receipt-box-header {
+    text-align: center;
+    border-bottom: 1px dashed var(--border-color);
+    padding-bottom: 0.85rem;
+    margin-bottom: 0.85rem;
+}
+
+.receipt-box-header h4 {
+    font-size: 1.15rem;
+    letter-spacing: 1px;
+}
+
+.receipt-box-header span {
+    color: var(--primary);
+}
+
+.receipt-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.2rem 0;
+}
+
+.receipt-row span:first-child {
+    color: var(--text-muted);
+}
+
+.receipt-total {
+    border-top: 1px dashed var(--border-color);
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    #receipt-modal,
+    #receipt-modal * {
+        visibility: visible;
+    }
+    #receipt-modal {
+        position: fixed;
+        inset: 0;
+        background: #fff !important;
+        padding: 0;
+    }
+    #receipt-modal .modal-content {
+        background: #fff !important;
+        color: #000 !important;
+        border: none !important;
+        box-shadow: none !important;
+        max-width: 100%;
+    }
+    #receipt-modal .receipt-box {
+        background: #fff !important;
+        color: #000 !important;
+        border: 1px solid #ccc !important;
+    }
+    #receipt-modal .receipt-row span:first-child {
+        color: #444 !important;
+    }
+    #receipt-modal .modal-footer,
+    #receipt-modal .close-btn {
+        display: none !important;
+    }
+}

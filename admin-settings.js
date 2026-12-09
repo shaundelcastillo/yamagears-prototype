@@ -54,56 +54,192 @@ const defaultInquiriesSeed = [
     { id: 101, name: "Mark Cruz", email: "markcruz@gmail.com", message: "Do you have size XL available for the Yama Gears Trail Jersey?", date: "11/14/2026 08:30 AM", status: "Pending", adminReply: "" }
 ];
 
+const SETTINGS_DB_KEY = "yama_settings_db";
+
 document.addEventListener("DOMContentLoaded", () => {
     loadSettings();
+    applyLiveStorefrontSync();
+});
+
+window.addEventListener("storage", (e) => {
+    if (!e.key || e.key === SETTINGS_DB_KEY) {
+        if (document.getElementById("store-name")) {
+            loadSettings();
+        }
+        applyLiveStorefrontSync();
+    }
 });
 
 function getCurrentSettings() {
     try {
-        const saved = JSON.parse(localStorage.getItem("yama_settings_db"));
+        const saved = JSON.parse(localStorage.getItem(SETTINGS_DB_KEY));
         return { ...defaultSettings, ...(saved && typeof saved === "object" ? saved : {}) };
     } catch (_) {
         return { ...defaultSettings };
     }
 }
 
+function persistSettings(nextSettings) {
+    const normalized = { ...defaultSettings, ...nextSettings };
+    localStorage.setItem(SETTINGS_DB_KEY, JSON.stringify(normalized));
+    applyLiveStorefrontSync(normalized);
+    window.dispatchEvent(new CustomEvent("yama:settings-updated", { detail: normalized }));
+    return normalized;
+}
+
 // Load settings into form inputs
 function loadSettings() {
     const settings = getCurrentSettings();
 
-    document.getElementById("store-name").value = settings.storeName;
-    document.getElementById("store-email").value = settings.storeEmail;
-    document.getElementById("store-currency").value = settings.currency;
+    const nameEl = document.getElementById("store-name");
+    const emailEl = document.getElementById("store-email");
+    const currencyEl = document.getElementById("store-currency");
+    const gcashEl = document.getElementById("gcash-toggle");
+    const cardEl = document.getElementById("card-toggle");
+    const pickupEl = document.getElementById("pickup-toggle");
 
-    document.getElementById("gcash-toggle").checked = Boolean(settings.gcash);
-    document.getElementById("card-toggle").checked = Boolean(settings.card);
-    document.getElementById("pickup-toggle").checked = Boolean(settings.pickup);
+    if (nameEl) nameEl.value = settings.storeName;
+    if (emailEl) emailEl.value = settings.storeEmail;
+    if (currencyEl) currencyEl.value = settings.currency;
+
+    if (gcashEl) gcashEl.checked = Boolean(settings.gcash);
+    if (cardEl) cardEl.checked = Boolean(settings.card);
+    if (pickupEl) pickupEl.checked = Boolean(settings.pickup);
 }
 
 // Save Profile Information
 function saveStoreSettings(e) {
-    e.preventDefault();
+    if (e && typeof e.preventDefault === "function") e.preventDefault();
     const settings = getCurrentSettings();
 
-    settings.storeName = document.getElementById("store-name").value.trim();
-    settings.storeEmail = document.getElementById("store-email").value.trim();
-    settings.currency = document.getElementById("store-currency").value.trim() || "₱";
+    const nextName = (document.getElementById("store-name")?.value || "").trim();
+    const nextEmail = (document.getElementById("store-email")?.value || "").trim();
+    const nextCurrency = (document.getElementById("store-currency")?.value || "").trim() || "₱";
 
-    localStorage.setItem("yama_settings_db", JSON.stringify(settings));
+    if (!nextName) {
+        showToast("Store Name is required.");
+        document.getElementById("store-name")?.focus();
+        return;
+    }
+
+    if (nextEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextEmail)) {
+        showToast("Please enter a valid contact email.");
+        document.getElementById("store-email")?.focus();
+        return;
+    }
+
+    settings.storeName = nextName;
+    settings.storeEmail = nextEmail;
+    settings.currency = nextCurrency;
+
+    persistSettings(settings);
     showToast("Store profile saved successfully!");
 }
 
 // Save Payment Method Preferences
 function savePaymentSettings(e) {
-    e.preventDefault();
+    if (e && typeof e.preventDefault === "function") e.preventDefault();
     const settings = getCurrentSettings();
 
-    settings.gcash = document.getElementById("gcash-toggle").checked;
-    settings.card = document.getElementById("card-toggle").checked;
-    settings.pickup = document.getElementById("pickup-toggle").checked;
+    settings.gcash = Boolean(document.getElementById("gcash-toggle")?.checked);
+    settings.card = Boolean(document.getElementById("card-toggle")?.checked);
+    settings.pickup = Boolean(document.getElementById("pickup-toggle")?.checked);
 
-    localStorage.setItem("yama_settings_db", JSON.stringify(settings));
+    persistSettings(settings);
     showToast("Payment options updated successfully!");
+}
+
+function replaceCurrencyPrefix(text, currencySymbol) {
+    if (!text || typeof text !== "string") return text;
+    const sym = String(currencySymbol || "₱").trim();
+    if (!sym) return text;
+    if (/^(php|usd|jpy)$/i.test(sym)) {
+        return text.replace(/(?:₱|PHP\s*|\$\s*|¥\s*)(?=\d)/gi, `${sym.toUpperCase()} `);
+    }
+    return text.replace(/(?:₱|PHP\s*|\$\s*|¥\s*)(?=\d)/gi, sym);
+}
+
+function syncStorefrontAndPaymentControls(settings) {
+    const fileName = (window.location.pathname.split("/").pop() || "").toLowerCase();
+    const isStorefrontPage = ["", "index.html", "products.html", "product-detail.html", "contact.html", "track-order.html"].includes(fileName);
+
+    if (isStorefrontPage && document.title && document.title.includes("Yama Gears")) {
+        document.title = document.title.replace(/Yama Gears(?:\s+MTB\s*&\s*Apparel)?/gi, settings.storeName);
+    }
+
+    if (isStorefrontPage) {
+        document.querySelectorAll("[data-store-name], .brand-name, .logo-text, .store-title").forEach(el => {
+            el.textContent = settings.storeName;
+        });
+
+        document.querySelectorAll("[data-store-email], .store-email").forEach(el => {
+            el.textContent = settings.storeEmail;
+        });
+
+        const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
+        let textNode;
+        while ((textNode = walker.nextNode())) {
+            const parentTag = textNode.parentElement?.tagName;
+            if (!parentTag || ["SCRIPT", "STYLE", "TEXTAREA", "INPUT"].includes(parentTag)) continue;
+            const nextVal = replaceCurrencyPrefix(textNode.nodeValue, settings.currency);
+            if (nextVal !== textNode.nodeValue) {
+                textNode.nodeValue = nextVal;
+            }
+        }
+    }
+
+    document.querySelectorAll("input[type='radio'], input[type='checkbox'], label").forEach(el => {
+        if (el.id && ["gcash-toggle", "card-toggle", "pickup-toggle"].includes(el.id)) return;
+        const labelText = (el.textContent || "").toLowerCase();
+        const control = el.tagName === "LABEL"
+            ? el.querySelector("input[type='radio'], input[type='checkbox']")
+            : (el.matches("input") ? el : null);
+
+        if (!control) return;
+        const wrapper = el.closest(".payment-option, .payment-method, .form-check, label") || control.parentElement;
+
+        if (labelText.includes("gcash") && wrapper) {
+            wrapper.style.display = settings.gcash ? "" : "none";
+            control.disabled = !settings.gcash;
+        } else if ((labelText.includes("card") || labelText.includes("credit") || labelText.includes("debit")) && wrapper) {
+            wrapper.style.display = settings.card ? "" : "none";
+            control.disabled = !settings.card;
+        } else if ((labelText.includes("pickup") || labelText.includes("store pickup")) && wrapper) {
+            wrapper.style.display = settings.pickup ? "" : "none";
+            control.disabled = !settings.pickup;
+        }
+    });
+
+    document.querySelectorAll("select").forEach(select => {
+        const meta = `${select.id || ""} ${select.name || ""}`.toLowerCase();
+        if (!meta.includes("payment") && !meta.includes("method") && !meta.includes("pay-method")) return;
+
+        Array.from(select.options).forEach(opt => {
+            const val = (opt.value || opt.textContent || "").toLowerCase().trim();
+            if (!val || val === "all") return;
+
+            if (val === "gcash" || val.includes("gcash")) {
+                opt.hidden = !settings.gcash;
+                opt.disabled = !settings.gcash;
+            } else if (val === "card" || val.includes("card")) {
+                opt.hidden = !settings.card;
+                opt.disabled = !settings.card;
+            } else if (val.includes("pickup")) {
+                opt.hidden = !settings.pickup;
+                opt.disabled = !settings.pickup;
+            }
+        });
+
+        if (select.selectedOptions.length > 0 && select.selectedOptions[0].disabled) {
+            const firstEnabled = Array.from(select.options).find(o => !o.disabled && !o.hidden);
+            if (firstEnabled) select.value = firstEnabled.value;
+        }
+    });
+}
+
+function applyLiveStorefrontSync(customSettings) {
+    const settings = customSettings || getCurrentSettings();
+    syncStorefrontAndPaymentControls(settings);
 }
 
 // Export Database JSON Backup
@@ -113,6 +249,7 @@ function exportDatabase() {
         products: JSON.parse(localStorage.getItem("yama_products_db")) || defaultProductsSeed,
         orders: JSON.parse(localStorage.getItem("yama_orders_db")) || defaultOrdersSeed,
         inquiries: JSON.parse(localStorage.getItem("yama_inquiries_db")) || defaultInquiriesSeed,
+        payments: JSON.parse(localStorage.getItem("yama_payments_db")) || [],
         settings: getCurrentSettings()
     };
 
@@ -130,16 +267,51 @@ function exportDatabase() {
     showToast("Database backup exported!");
 }
 
+// Import Database JSON Backup
+function importDatabaseFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+        try {
+            const parsed = JSON.parse(String(reader.result || "{}"));
+            const data = parsed && typeof parsed.data === "object" && parsed.data !== null ? parsed.data : parsed;
+
+            if (Array.isArray(data.products)) {
+                localStorage.setItem("yama_products_db", JSON.stringify(data.products));
+            }
+            if (Array.isArray(data.orders)) {
+                localStorage.setItem("yama_orders_db", JSON.stringify(data.orders));
+            }
+            if (Array.isArray(data.inquiries)) {
+                localStorage.setItem("yama_inquiries_db", JSON.stringify(data.inquiries));
+            }
+            if (Array.isArray(data.payments)) {
+                localStorage.setItem("yama_payments_db", JSON.stringify(data.payments));
+            }
+            if (data.settings && typeof data.settings === "object") {
+                persistSettings(data.settings);
+                loadSettings();
+            }
+
+            showToast("Database backup imported!");
+        } catch (_) {
+            showToast("Invalid JSON backup file.");
+        }
+    };
+    reader.readAsText(file);
+}
+
 // Reset Storage Data to Initial Default State
 function resetDatabase() {
     if (confirm("Are you sure you want to reset all stored products, orders, inquiries, and settings? This action cannot be undone.")) {
         localStorage.setItem("yama_products_db", JSON.stringify(defaultProductsSeed));
         localStorage.setItem("yama_orders_db", JSON.stringify(defaultOrdersSeed));
         localStorage.setItem("yama_inquiries_db", JSON.stringify(defaultInquiriesSeed));
-        localStorage.setItem("yama_settings_db", JSON.stringify(defaultSettings));
+        localStorage.setItem(SETTINGS_DB_KEY, JSON.stringify(defaultSettings));
         localStorage.removeItem("yama_cart");
 
         loadSettings();
+        applyLiveStorefrontSync(defaultSettings);
         showToast("System reset to default dataset!");
     }
 }

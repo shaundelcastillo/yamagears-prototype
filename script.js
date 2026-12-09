@@ -430,6 +430,10 @@ function getAvailableStockForProduct(product) {
     return typeof rawStock === "number" ? Math.max(0, rawStock) : 99;
 }
 
+function getSoldOutLabel() {
+    return currentLang === "ja" ? "売り切れ" : "Sold Out";
+}
+
 function deductOrderedStock(orderedItems) {
     const currentDb = loadStoreProducts();
     let changed = false;
@@ -536,6 +540,7 @@ const translations = {
         quantityLabel: "Quantity",
         skuLabel: "SKU",
         availabilityNote: "Please chat or check order tracking to confirm stock availability.",
+        soldOutStatus: "Out of Stock / Sold Out",
         addToCart: "Add to cart",
         addToCartCap: "Add to Cart",
         payWith: "Pay with",
@@ -735,6 +740,7 @@ const translations = {
         quantityLabel: "数量",
         skuLabel: "商品コード（SKU）",
         availabilityNote: "在庫状況はチャットまたは注文追跡にてご確認ください。",
+        soldOutStatus: "売り切れ（在庫なし）",
         addToCart: "カートに追加",
         addToCartCap: "カートに追加",
         payWith: "お支払い：",
@@ -1292,7 +1298,7 @@ function updateCartBadge() {
     }
 }
 
-// Render Product Cards (No Add to Cart button; links to product-detail.html + hover Quick View)
+// Render Product Cards (Links to product-detail.html + hover Quick View + Sold Out indicator)
 function renderProducts(items) {
     const grid = document.getElementById("products-grid");
     if (!grid) return;
@@ -1304,11 +1310,15 @@ function renderProducts(items) {
         const displaySpecs = getProductSpecs(product);
         const priorityLabel = product.type === "merch" ? t("badgeMerch") : t("badgeBikes");
         const detailUrl = `product-detail.html?id=${encodeURIComponent(product.id)}`;
+        const isSoldOut = getAvailableStockForProduct(product) <= 0;
+        const soldOutText = getSoldOutLabel();
+
         const card = document.createElement("div");
         card.className = "product-card";
         card.innerHTML = `
             <span class="priority-tag">${ygEscape(priorityLabel)}</span>
             <div class="product-image">
+                ${isSoldOut ? `<span class="sold-out-badge">${ygEscape(soldOutText.toUpperCase())}</span>` : ""}
                 <a href="${detailUrl}" class="product-detail-link" aria-label="View ${ygEscape(displayName)}">
                     <img src="${product.image}" alt="${ygEscape(displayName)}" onerror="this.onerror=null; this.src='https://via.placeholder.com/300x200?text=No+Image+Available';">
                 </a>
@@ -1321,7 +1331,10 @@ function renderProducts(items) {
                     <a href="${detailUrl}" class="product-title-link">${ygEscape(displayName)}</a>
                 </h3>
                 <p class="product-specs">${ygEscape(displaySpecs)}</p>
-                <div class="product-price">${ygEscape(formatPrice(product.price))}</div>
+                <div class="product-price">
+                    <span>${ygEscape(formatPrice(product.price))}</span>
+                    ${isSoldOut ? `<span class="sold-out-text">${ygEscape(soldOutText)}</span>` : ""}
+                </div>
             </div>
         `;
         grid.appendChild(card);
@@ -1335,21 +1348,49 @@ function formatProductSpecsHTML(specsText) {
     const raw = String(specsText || "").trim();
     if (!raw) return `<p class="pdp-spec-line">${ygEscape(t("noSpecs"))}</p>`;
 
-    if (raw.includes("\n")) {
-        const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-        return lines.length > 1
-            ? `<ul class="pdp-spec-list">${lines.map(line => `<li>${ygEscape(line)}</li>`).join("")}</ul>`
-            : `<p class="pdp-spec-line">${ygEscape(lines[0])}</p>`;
+    // Strip leading bullet characters if the user typed them manually
+    const cleaned = raw
+        .replace(/^\s*(?:[-*•▪▸►]+|\d+[.)])\s*/gm, "")
+        .trim();
+
+    // Split on newlines, semicolons, pipes, or multi-space runs first
+    let chunks = cleaned
+        .split(/\r?\n|[;|]+|\s{2,}/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+    // Split on commas unless inside a decimal/dimension like "29x2.5"
+    if (chunks.length <= 1) {
+        const commaSplit = cleaned
+            .split(/\s*,\s*(?![0-9])/)
+            .map(s => s.trim())
+            .filter(Boolean);
+        if (commaSplit.length > 1) {
+            chunks = commaSplit;
+        }
     }
 
-    const parts = raw.split(",").map(s => s.trim()).filter(Boolean);
-    const looksLikeTagList = parts.length > 1 && parts.every(part => part.length <= 36 && !part.endsWith("."));
-
-    if (looksLikeTagList) {
-        return `<ul class="pdp-spec-list">${parts.map(line => `<li>${ygEscape(line)}</li>`).join("")}</ul>`;
+    // Split multiple "Label: Value" entries (e.g., "Fork: Fox ... Stem: Raceface ...")
+    if (chunks.length <= 1) {
+        const labelMatches = cleaned.match(/[^:\s][^:]{1,32}:\s*(?:(?![^:\s][^:]{1,32}:).)+/g);
+        if (labelMatches && labelMatches.length > 1) {
+            chunks = labelMatches.map(s => s.trim()).filter(Boolean);
+        }
     }
 
-    return `<p class="pdp-spec-line">${ygEscape(raw)}</p>`;
+    // Split slashes separating items (e.g., "Alloy / Boost 148 / Medium")
+    if (chunks.length <= 1 && cleaned.includes(" / ")) {
+        const slashSplit = cleaned
+            .split(/\s+\/\s+/)
+            .map(s => s.trim())
+            .filter(Boolean);
+        if (slashSplit.length > 1) {
+            chunks = slashSplit;
+        }
+    }
+
+    const bulletItems = (chunks.length > 0 ? chunks : [cleaned]).filter(Boolean);
+    return `<ul class="pdp-spec-list">${bulletItems.map(line => `<li>${ygEscape(line)}</li>`).join("")}</ul>`;
 }
 
 function renderProductDetailPage() {
@@ -1376,6 +1417,8 @@ function renderProductDetailPage() {
 
     const skuCode = `YG-${String(product.category || "ITEM").toUpperCase()}-${String(product.id).padStart(3, "0")}`;
     const brandOrLabel = product.type === "merch" ? t("vendorMerch") : t("vendorBikes");
+    const isSoldOut = getAvailableStockForProduct(product) <= 0;
+    const disabledAttr = isSoldOut ? "disabled" : "";
 
     container.innerHTML = `
         <div class="pdp-layout">
@@ -1403,7 +1446,7 @@ function renderProductDetailPage() {
                         <span class="pdp-label">${ygEscape(t("sizeLabel"))}</span>
                         <div class="pdp-size-options">
                             ${product.sizes.map(size => `
-                                <button type="button" class="pdp-size-pill" onclick="selectDetailSize(this, '${ygEscape(size)}')">
+                                <button type="button" class="pdp-size-pill" onclick="selectDetailSize(this, '${ygEscape(size)}')" ${disabledAttr}>
                                     ${ygEscape(size)}
                                 </button>
                             `).join("")}
@@ -1414,20 +1457,22 @@ function renderProductDetailPage() {
                 <div class="pdp-block">
                     <span class="pdp-label">${ygEscape(t("quantityLabel"))}</span>
                     <div class="pdp-qty-box">
-                        <button type="button" onclick="adjustDetailQty(-1)">-</button>
+                        <button type="button" onclick="adjustDetailQty(-1)" ${disabledAttr}>-</button>
                         <input type="text" id="pdp-qty-input" value="1" readonly>
-                        <button type="button" onclick="adjustDetailQty(1)">+</button>
+                        <button type="button" onclick="adjustDetailQty(1)" ${disabledAttr}>+</button>
                     </div>
                 </div>
 
                 <div class="pdp-sku"><strong>${ygEscape(t("skuLabel"))}:</strong> ${ygEscape(skuCode)}</div>
-                <p class="pdp-availability">${ygEscape(t("availabilityNote"))}</p>
+                <p class="pdp-availability ${isSoldOut ? "sold-out-text" : ""}">
+                    ${ygEscape(isSoldOut ? t("soldOutStatus") : t("availabilityNote"))}
+                </p>
 
                 <div class="pdp-actions">
-                    <button type="button" class="pdp-btn-cart" onclick="addDetailToCart(${product.id}, false)">
-                        ${ygEscape(t("addToCart"))}
+                    <button type="button" class="pdp-btn-cart" onclick="addDetailToCart(${product.id}, false)" ${disabledAttr}>
+                        ${ygEscape(isSoldOut ? getSoldOutLabel() : t("addToCart"))}
                     </button>
-                    <button type="button" class="pdp-btn-paypal" onclick="addDetailToCart(${product.id}, true)">
+                    <button type="button" class="pdp-btn-paypal" onclick="addDetailToCart(${product.id}, true)" ${disabledAttr}>
                         ${ygEscape(t("payWith"))} <span style="font-weight:800; font-style:italic;">PayPal</span>
                     </button>
                 </div>
@@ -1473,7 +1518,7 @@ function addDetailToCart(productId, goToPayPalCheckout) {
 
     const availableStock = getAvailableStockForProduct(product);
     if (availableStock <= 0) {
-        showToast(t("availabilityNote"), `${getProductName(product)} is currently out of stock.`);
+        showToast(getSoldOutLabel(), `${getProductName(product)} is ${getSoldOutLabel().toLowerCase()}.`);
         return;
     }
 
@@ -1530,6 +1575,9 @@ function openQuickView(productId) {
         ? product.images.slice(0, 3)
         : [product.image, product.image, product.image];
 
+    const isSoldOut = getAvailableStockForProduct(product) <= 0;
+    const disabledAttr = isSoldOut ? "disabled" : "";
+
     const modalBody = document.getElementById('quick-view-body');
     if (!modalBody) return;
 
@@ -1560,7 +1608,8 @@ function openQuickView(productId) {
                                 <button
                                     type="button"
                                     class="size-pill"
-                                    onclick="selectApparelSize(this, '${ygEscape(size)}')">
+                                    onclick="selectApparelSize(this, '${ygEscape(size)}')"
+                                    ${disabledAttr}>
                                     ${ygEscape(size)}
                                 </button>
                             `).join('')}
@@ -1571,9 +1620,9 @@ function openQuickView(productId) {
                 <div class="qv-qty-wrapper">
                     <span class="qv-qty-label">${ygEscape(t("quantityLabel"))}</span>
                     <div class="qv-qty-controls">
-                        <button type="button" onclick="adjustQvQty(-1)">-</button>
+                        <button type="button" onclick="adjustQvQty(-1)" ${disabledAttr}>-</button>
                         <input type="text" id="qv-qty-input" value="1" readonly>
-                        <button type="button" onclick="adjustQvQty(1)">+</button>
+                        <button type="button" onclick="adjustQvQty(1)" ${disabledAttr}>+</button>
                     </div>
                 </div>
 
@@ -1581,17 +1630,17 @@ function openQuickView(productId) {
                     ${ygEscape(formatPrice(product.price))}
                 </div>
 
-                <div class="qv-stock-status">
-                    <i class="fa-solid fa-truck"></i> ${ygEscape(t("stockOnWay"))}
+                <div class="qv-stock-status ${isSoldOut ? "sold-out-text" : ""}" style="${isSoldOut ? "color: #c62828;" : ""}">
+                    <i class="fa-solid ${isSoldOut ? "fa-circle-xmark" : "fa-truck"}"></i> ${ygEscape(isSoldOut ? getSoldOutLabel() : t("stockOnWay"))}
                 </div>
 
-                <button type="button" class="btn btn-primary qv-add-btn" onclick="addQvToCart(${product.id})">
-                    ${ygEscape(t("addToCartCap"))}
+                <button type="button" class="btn btn-primary qv-add-btn" onclick="addQvToCart(${product.id})" ${disabledAttr}>
+                    ${ygEscape(isSoldOut ? getSoldOutLabel() : t("addToCartCap"))}
                 </button>
 
                 <div class="qv-specs-box">
-                    <strong>${ygEscape(t("specsHeading"))}</strong><br>
-                    ${ygEscape(displaySpecs)}
+                    <strong>${ygEscape(t("specsHeading"))}</strong>
+                    ${formatProductSpecsHTML(displaySpecs)}
                 </div>
 
                 <!-- Warranty Badge & Policy Link -->
@@ -1646,7 +1695,7 @@ function addQvToCart(productId) {
 
     const availableStock = getAvailableStockForProduct(product);
     if (availableStock <= 0) {
-        showToast(t("availabilityNote"), `${getProductName(product)} is currently out of stock.`);
+        showToast(getSoldOutLabel(), `${getProductName(product)} is ${getSoldOutLabel().toLowerCase()}.`);
         return;
     }
 
@@ -1704,7 +1753,7 @@ function filterCategory(cat) {
     } else if (activeCategoryFilter === 'merch') {
         renderProducts(products.filter(p => p.type === 'merch'));
     } else if (activeCategoryFilter === 'bikes') {
-        renderProducts(products.filter(p => p.type === 'bikes'));
+        renderProducts(products.filter(p => p.category === 'bikes'));
     } else {
         renderProducts(products.filter(p => p.category === activeCategoryFilter));
     }
@@ -1798,7 +1847,7 @@ function addToCart(id) {
 
     const availableStock = getAvailableStockForProduct(item);
     if (availableStock <= 0) {
-        showToast(t("availabilityNote"), `${getProductName(item)} is currently out of stock.`);
+        showToast(getSoldOutLabel(), `${getProductName(item)} is ${getSoldOutLabel().toLowerCase()}.`);
         return;
     }
 
